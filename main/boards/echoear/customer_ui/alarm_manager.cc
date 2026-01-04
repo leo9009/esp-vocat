@@ -18,6 +18,7 @@
 static lv_obj_t *container_pomodoro = NULL;
 static lv_obj_t *container_sleep = NULL;
 static lv_obj_t *container_time_up = NULL;
+static lv_obj_t *container_muyu = NULL;
 
 
 // ============================================================================
@@ -55,6 +56,10 @@ void alarm_create_ui()
     /* Create and register sleep container */
     container_sleep = alarm_sleep_24h_create_with_parent(scr);
     ui_bridge_register_page_with_cycle(PAGE_SLEEP, &container_sleep, true);
+
+    /* Create and register muuyu container */
+    container_muyu = alarm_muyu_create_with_parent(scr);
+    ui_bridge_register_page_with_cycle(PAGE_MUYU, &container_muyu, true);
 
     /* Create and register time up container */
     container_time_up = alarm_time_up_create_with_parent(scr);
@@ -150,4 +155,32 @@ bool alarm_get_sleep_end_time(int32_t *end_hour, int32_t *end_min)
 {
     /* Delegate to sleep_24h module */
     return alarm_sleep_24h_get_end_time(end_hour, end_min);
+}
+
+bool alarm_toggle_sleep_duration_display(void)
+{
+    ESP_LOGI(TAG, "Toggle sleep duration display");
+    const char *current_page = ui_bridge_get_current_page();
+    if (current_page == NULL || strcmp(current_page, PAGE_SLEEP) != 0) {
+        ESP_LOGI(TAG, "Not on sleep page (current=%s)",
+                 current_page ? current_page : "NULL");
+        return false;
+    } else {
+        alarm_sleep_24h_trigger_center_btn();
+    }
+    return true;
+}
+
+bool alarm_time_up_snooze(void)
+{
+    ESP_LOGI(TAG, "Time up snooze");
+    const char *current_page = ui_bridge_get_current_page();
+    if (current_page == NULL || strcmp(current_page, PAGE_TIME_UP) != 0) {
+        ESP_LOGI(TAG, "Not on time up page (current=%s)",
+                 current_page ? current_page : "NULL");
+        return false;
+    } else {
+        alarm_time_up_snooze_impl();
+    }
+    return true;
 }
