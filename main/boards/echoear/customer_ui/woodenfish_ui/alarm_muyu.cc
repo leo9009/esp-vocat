@@ -70,7 +70,7 @@ static lv_anim_t * Anime1_Animation(lv_obj_t * TargetObject, int delay)
     lv_anim_set_time(&PropertyAnimation_0, 400);
     lv_anim_set_user_data(&PropertyAnimation_0, PropertyAnimation_0_user_data);
     lv_anim_set_custom_exec_cb(&PropertyAnimation_0, _ui_anim_callback_set_y);
-    lv_anim_set_values(&PropertyAnimation_0, 0, -100);
+    lv_anim_set_values(&PropertyAnimation_0, 0, -50);
     lv_anim_set_path_cb(&PropertyAnimation_0, lv_anim_path_linear);
     lv_anim_set_delay(&PropertyAnimation_0, delay + 0);
     lv_anim_set_deleted_cb(&PropertyAnimation_0, _ui_anim_callback_free_user_data);
@@ -92,15 +92,31 @@ static lv_anim_t * Anime1_Animation(lv_obj_t * TargetObject, int delay)
     lv_anim_set_values(&PropertyAnimation_1, 255, 0);
     lv_anim_set_path_cb(&PropertyAnimation_1, lv_anim_path_linear);
     lv_anim_set_delay(&PropertyAnimation_1, delay + 0);
-    lv_anim_set_ready_cb(&PropertyAnimation_1, gongde_anim_finish_cb);
     lv_anim_set_deleted_cb(&PropertyAnimation_1, _ui_anim_callback_free_user_data);
     lv_anim_set_playback_time(&PropertyAnimation_1, 0);
     lv_anim_set_playback_delay(&PropertyAnimation_1, 0);
     lv_anim_set_repeat_count(&PropertyAnimation_1, 0);
     lv_anim_set_repeat_delay(&PropertyAnimation_1, 0);
     lv_anim_set_early_apply(&PropertyAnimation_1, false);
-    lv_anim_set_get_value_cb(&PropertyAnimation_1, &_ui_anim_callback_get_opacity);
     out_anim = lv_anim_start(&PropertyAnimation_1);
+    ui_anim_user_data_t * PropertyAnimation_2_user_data = (ui_anim_user_data_t *)lv_malloc(sizeof(ui_anim_user_data_t));
+    PropertyAnimation_2_user_data->target = TargetObject;
+    PropertyAnimation_2_user_data->val = -1;
+    lv_anim_t PropertyAnimation_2;
+    lv_anim_init(&PropertyAnimation_2);
+    lv_anim_set_time(&PropertyAnimation_2, 1000);
+    lv_anim_set_user_data(&PropertyAnimation_2, PropertyAnimation_2_user_data);
+    lv_anim_set_custom_exec_cb(&PropertyAnimation_2, _ui_anim_callback_set_y);
+    lv_anim_set_values(&PropertyAnimation_2, -100, -100);
+    lv_anim_set_path_cb(&PropertyAnimation_2, lv_anim_path_linear);
+    lv_anim_set_delay(&PropertyAnimation_2, delay + 400);
+    lv_anim_set_deleted_cb(&PropertyAnimation_2, _ui_anim_callback_free_user_data);
+    lv_anim_set_playback_time(&PropertyAnimation_2, 0);
+    lv_anim_set_playback_delay(&PropertyAnimation_2, 0);
+    lv_anim_set_repeat_count(&PropertyAnimation_2, 0);
+    lv_anim_set_repeat_delay(&PropertyAnimation_2, 0);
+    lv_anim_set_early_apply(&PropertyAnimation_2, true);
+    out_anim = lv_anim_start(&PropertyAnimation_2);
 
     return out_anim;
 }
@@ -108,8 +124,7 @@ static lv_anim_t * Anime1_Animation(lv_obj_t * TargetObject, int delay)
 void muyu_click_event(){
     auto& app = Application::GetInstance();
     ESP_LOGI(TAG, "Muyu clicked - switching start/pause");
-    lv_obj_set_style_text_opa(s_muyuplay_ui.gongde_txt, LV_OPA_MAX, 0);
-    lv_obj_align(s_muyuplay_ui.gongde_txt, LV_ALIGN_CENTER, -70, -100); 
+
     app.PlaySound(Lang::Sounds::OGG_MUYU);
     Anime1_Animation(s_muyuplay_ui.gongde_txt, 0);
     s_muyuplay_ui.gongde_sum_value = (s_muyuplay_ui.gongde_sum_value < GONGDE_THRESHOLD) ?  s_muyuplay_ui.gongde_sum_value + 1 : GONGDE_THRESHOLD;
@@ -143,8 +158,6 @@ static void muyu_img_event_handler(lv_event_t *e)
 
 lv_obj_t *alarm_muyu_create_with_parent(lv_obj_t *parent)
 {
-    s_muyuplay_ui.gongde_sum_value = 0;
-
     s_muyuplay_ui.container = lv_obj_create(parent);
     lv_obj_set_size(s_muyuplay_ui.container, SCREEN_WIDTH, SCREEN_HEIGHT);
     lv_obj_set_style_bg_color(s_muyuplay_ui.container, lv_color_hex(0x000000), 0);
@@ -165,7 +178,7 @@ lv_obj_t *alarm_muyu_create_with_parent(lv_obj_t *parent)
     lv_obj_align(s_muyuplay_ui.gongde_txt, LV_ALIGN_CENTER, -70, -100);
 
     lv_obj_set_style_text_color(s_muyuplay_ui.gongde_txt, lv_color_hex(0xFFFFFF), 0);
-    lv_obj_set_style_text_opa(s_muyuplay_ui.gongde_txt, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_opa(s_muyuplay_ui.gongde_txt, LV_OPA_0, LV_PART_MAIN);
     lv_obj_set_style_text_font(s_muyuplay_ui.gongde_txt,
                                &ui_font_Heiti24, 0);
     lv_obj_set_style_blend_mode(s_muyuplay_ui.gongde_txt,

@@ -9,15 +9,13 @@
 
 #define TAG "ui_bridge"
 
-typedef struct ui_bridge_page_node {
-    const char *page_id;
-    lv_obj_t **container;
-    bool in_cycle;  /* Whether this page should be included in cycle navigation */
-    struct ui_bridge_page_node *next;
-} ui_bridge_page_node_t;
-
 static ui_bridge_page_node_t *s_page_list = NULL;  /* Linked list head */
+
+static lv_obj_t *g_root_screen = NULL;
+static lv_obj_t *g_current_container = NULL;
+static lv_obj_t *g_home_container = NULL;  // home 页面常驻指针
 static const char *s_current_page = NULL;
+static const char *s_pre_page = NULL;
 static ui_bridge_page_switch_cb_t s_page_switch_cb = NULL;
 static void *s_page_switch_user_data = NULL;
 
@@ -53,7 +51,6 @@ void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type)
     default:
         return;
     }
-
     /* Check if page containers are registered */
     if (s_page_list == NULL) {
         ESP_LOGW(TAG, "No page containers registered");
@@ -66,7 +63,7 @@ void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type)
     ui_bridge_page_node_t *node = s_page_list;
     while (node != NULL) {
         if (node->in_cycle) {
-            if (node->page_id == s_current_page) {
+            if (node->page_id && strcmp(node->page_id, s_current_page) == 0) {
                 current_index = (int)total_count;
             }
             total_count++;
@@ -78,7 +75,6 @@ void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type)
     if (current_index < 0 || total_count == 0) {
         return;
     }
-
     /* Calculate next page index with round-robin */
     int next_index = (current_index + direction + (int)total_count) % (int)total_count;
 
@@ -100,103 +96,147 @@ void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type)
         }
         node = node->next;
     }
+    /* Ask current page whether it allows exit */
+    ui_bridge_page_node_t *cur = s_page_list;
+    while (cur) {
+        if (cur->in_cycle && cur->page_id &&
+            strcmp(cur->page_id, s_current_page) == 0) {
 
+            if (cur->on_exit) {
+                bool allow = cur->on_exit(target_page);
+                if (!allow) {
+                    ESP_LOGI(TAG, "Page %s blocked exit", s_current_page);
+                    return;   // 👈 不切换
+                }
+            }
+            break;
+        }
+        cur = cur->next;
+    }
     ESP_LOGI(TAG, "SWIPE_%s: %s (%d) -> %s (%d)",
              gesture_name, current_name, current_index, next_name, next_index);
 
-    /* Call custom callback if set */
-    if (s_page_switch_cb && s_page_switch_cb(target_page, s_page_switch_user_data)) {
-        return;
-    }
-
     /* Default page switching */
     ui_bridge_switch_page(target_page);
+
+        /* Call custom callback if set */
 }
 
-bool ui_bridge_register_page(const char *page_id, lv_obj_t **container, bool in_cycle)
+bool ui_bridge_register_page(const char *page_id,
+                             page_create_fn_t create_fn,
+                             bool in_cycle,
+                             ui_bridge_page_on_exit_cb_t on_exit)
 {
-    if (page_id == NULL) {
-        ESP_LOGE(TAG, "Page ID cannot be NULL");
+    if (!page_id || !create_fn) {
+        ESP_LOGE(TAG, "Page ID or create_fn cannot be NULL");
         return false;
     }
 
-    /* Check if already registered */
+    // 检查是否已经注册
     ui_bridge_page_node_t *node = s_page_list;
     while (node != NULL) {
-        if (node->page_id != NULL && strcmp(node->page_id, page_id) == 0) {
-            ESP_LOGW(TAG, "Page container '%s' already registered, updating", page_id);
-            node->container = container;
+        if (node->page_id && strcmp(node->page_id, page_id) == 0) {
+            ESP_LOGW(TAG, "Page '%s' already registered, updating create_fn", page_id);
+            node->create_fn = create_fn;
             node->in_cycle = in_cycle;
+            node->on_exit = on_exit; 
             return true;
         }
         node = node->next;
     }
 
-    /* Create new node */
-    ui_bridge_page_node_t *new_node = (ui_bridge_page_node_t *)malloc(sizeof(ui_bridge_page_node_t));
-    if (new_node == NULL) {
-        ESP_LOGE(TAG, "Failed to allocate memory for page container node");
+    // 新节点
+    ui_bridge_page_node_t *new_node = (ui_bridge_page_node_t*)malloc(sizeof(ui_bridge_page_node_t));
+    if (!new_node) {
+        ESP_LOGE(TAG, "Failed to allocate memory for page node");
         return false;
     }
 
     new_node->page_id = page_id;
-    new_node->container = container;
+    new_node->create_fn = create_fn;
     new_node->in_cycle = in_cycle;
-    new_node->next = s_page_list;  /* Insert at head */
+    new_node->on_exit = on_exit;   
+    new_node->next = s_page_list;
     s_page_list = new_node;
 
-    /* Count nodes for logging */
-    unsigned int count = 0;
-    node = s_page_list;
-    while (node != NULL) {
-        count++;
-        node = node->next;
-    }
-    ESP_LOGD(TAG, "Registered page: %s (in_cycle: %s, total: %u)",
-             page_id ? page_id : "UNKNOWN", in_cycle ? "true" : "false", count);
+    ESP_LOGD(TAG, "Registered page: %s (in_cycle: %s)",
+             page_id, in_cycle ? "true" : "false");
     return true;
 }
 
 void ui_bridge_switch_page(const char *page_id)
 {
-    if (page_id == NULL) {
-        ESP_LOGW(TAG, "Cannot switch to NULL page");
+    if (!page_id) return;
+    ESP_LOGI(TAG, "Switching to page: %s", page_id);
+
+    s_pre_page = s_current_page;
+    s_current_page = page_id;
+
+    // 找到目标页面节点
+    ui_bridge_page_node_t *node = s_page_list;
+    while (node) {
+        if (strcmp(node->page_id, page_id) == 0) break;
+        node = node->next;
+    }
+    if (!node || !node->create_fn) {
+        ESP_LOGE(TAG, "Page not found: %s", page_id);
         return;
     }
 
-    /* Update current page state */
-    s_current_page = page_id;
-
     esp_lv_adapter_lock(-1);
 
-    /* Set dummy draw mode for home page */
-    lv_display_t *disp = lv_display_get_default();
-    bool enable_dummy = (strcmp(page_id, UI_BRIDGE_PAGE_HOME) == 0);
-    if (disp != nullptr) {
-        esp_lv_adapter_set_dummy_draw(disp, enable_dummy);
+    bool leaving_home = (g_current_container == g_home_container);
+    bool entering_home = (strcmp(page_id, UI_BRIDGE_PAGE_HOME) == 0);
+
+    // 删除或隐藏当前 container
+    if (g_current_container) {
+        if (leaving_home) {
+            lv_obj_add_flag(g_home_container, LV_OBJ_FLAG_HIDDEN);  // 隐藏 home
+        } else {
+            lv_obj_del(g_current_container);  // 删除动态页面
+        }
+        g_current_container = NULL;
     }
 
-    /* Control visibility of all registered containers */
-    ui_bridge_page_node_t *node = s_page_list;
-    while (node != NULL) {
-        lv_obj_t *container = *node->container;
-        if (container != NULL) {
-            if (node->page_id != NULL && strcmp(node->page_id, page_id) == 0) {
-                // Load screen with fade-in animation
-                ESP_LOGI(TAG, "Loading screen: %s", node->page_id);
-                lv_screen_load_anim(container, LV_SCR_LOAD_ANIM_FADE_ON, 0, 0, false);
-            } else {
-                // lv_obj_add_flag(container, LV_OBJ_FLAG_HIDDEN);
-            }
+    if (!g_root_screen) {
+        g_root_screen = lv_scr_act();
+        lv_obj_set_style_bg_color(g_root_screen, lv_color_black(), 0);  // 设置背景黑色
+        lv_obj_set_style_bg_opa(g_root_screen, LV_OPA_COVER, 0);       // 设置背景不透明
+    }
+
+    // 切换目标 container
+    if (entering_home) {
+        // 懒创建 home 页面
+        if (!g_home_container) {
+            g_home_container = node->create_fn(g_root_screen);
         }
-        node = node->next;
+        g_current_container = g_home_container;
+        lv_obj_clear_flag(g_home_container, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        // 创建动态页面
+        g_current_container = node->create_fn(g_root_screen);
+        if (g_current_container) {
+            lv_obj_set_size(g_current_container, LV_PCT(100), LV_PCT(100));
+            lv_obj_align(g_current_container, LV_ALIGN_TOP_LEFT, 0, 0);
+        }
+    }
+
+    if (g_current_container) lv_obj_move_foreground(g_current_container);
+
+    // dummy draw 仅 home 页面
+    lv_display_t *disp = lv_display_get_default();
+    if (disp) {
+        esp_lv_adapter_set_dummy_draw(disp, entering_home);
     }
 
     esp_lv_adapter_unlock();
 
-    /* Refresh emote display if switching to home page */
-    if (enable_dummy) {
-        ui_bridge_refresh_emote_display();
+    if (entering_home) ui_bridge_refresh_emote_display();
+
+    ESP_LOGI(TAG, "Switched to page: %s", page_id);
+
+    if (s_page_switch_cb && s_page_switch_cb(s_pre_page, s_page_switch_user_data)) {
+        return;
     }
 }
 

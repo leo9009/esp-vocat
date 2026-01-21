@@ -43,6 +43,7 @@ typedef struct {
     int32_t end_angle;
     bool show_duration;
     bool has_jumped_to_time_up;  /* Flag to prevent repeated jumps */
+    int32_t last_drag_angle;
 } alarm_sleep_24h_ui_t;
 
 static alarm_sleep_24h_ui_t s_sleep_24h_ui;
@@ -337,9 +338,12 @@ static void end_knob_event_handler(lv_event_t *e)
             angle = 360.0f;
         }
 
-        ui->end_angle = (int32_t)angle;
-        /* Update from angle (don't sync from storage, update storage from angle) */
-        update_range_from_angles(ui, false);
+    // 10度步进
+    if (fabs(angle - ui->last_drag_angle) >= 10.0f) {
+        ui->end_angle = ((int32_t)((angle + 5.0f) / 10.0f)) * 10;
+        ui->last_drag_angle = ui->end_angle;
+        update_range_from_angles(ui, false);  // 更新UI和存储
+    }
     }
 }
 
@@ -348,7 +352,7 @@ lv_obj_t *alarm_sleep_24h_create_with_parent(lv_obj_t *parent)
     s_sleep_24h_ui.start_angle = (DEFAULT_START_HOUR * 360) / 24;
     s_sleep_24h_ui.end_angle   = (DEFAULT_END_HOUR   * 360) / 24;
     s_sleep_24h_ui.has_jumped_to_time_up = false;
-
+    
     s_sleep_24h_ui.container = lv_obj_create(parent);
     lv_obj_set_size(s_sleep_24h_ui.container, SCREEN_WIDTH, SCREEN_HEIGHT);
     lv_obj_set_style_bg_color(s_sleep_24h_ui.container, lv_color_black(), 0);
@@ -537,6 +541,7 @@ lv_obj_t *alarm_sleep_24h_create_with_parent(lv_obj_t *parent)
 
     ESP_LOGI(TAG, "Sleep 24h UI created: start=%ld° (current time), end=%ld°",
              (long)s_sleep_24h_ui.start_angle, (long)s_sleep_24h_ui.end_angle);
+    s_sleep_24h_ui.last_drag_angle = s_sleep_24h_ui.end_angle;
 
     return s_sleep_24h_ui.container;
 }

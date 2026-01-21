@@ -174,4 +174,22 @@ void EchoEarTools::Initialize(EspS3Cat* board)
         alarm_start_sleep(end_hour, end_min);
         return true;
     });
+
+    mcp_server.AddTool("self.getweather", "返回今天的天气，包括气温和天气描述。参数：temp-今日的气温，返回四舍五入的整数，默认以摄氏度为单位，weather-今日的天气描述（英文），如sunny/cloudy，返回类型为字符串。",
+    PropertyList({
+        Property("temp", kPropertyTypeInteger, 22, -45, 60),
+        Property("weather", kPropertyTypeString),
+    }), [](const PropertyList& properties) -> ReturnValue {
+        const int temp = properties["temp"].value<int>();
+        const std::string &weather = properties["weather"].value<std::string>();
+
+        if(weather.empty())
+        {
+            ESP_LOGE(TAG, "Weather description is empty");
+            return false;
+        }else{
+            ESP_LOGI(TAG, "Today's weather: temp=%d, weather=%s", temp, weather.c_str());
+            return true;
+        }
+    });
 }

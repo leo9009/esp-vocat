@@ -19,6 +19,17 @@ class EmoteDisplay;
 extern "C" {
 #endif
 
+typedef lv_obj_t* (*page_create_fn_t)(lv_obj_t *parent);
+typedef bool (*ui_bridge_page_on_exit_cb_t)(const char *target_page);
+
+typedef struct ui_bridge_page_node {
+    const char *page_id;
+    page_create_fn_t create_fn;   // 关键：保存创建函数，不保存 container
+    bool in_cycle;
+    ui_bridge_page_on_exit_cb_t on_exit;  // 👈 新增
+    struct ui_bridge_page_node *next;
+} ui_bridge_page_node_t;
+
 /**
  * @brief Page switch callback function type
  *
@@ -68,7 +79,10 @@ void ui_bridge_attach_gesture_handler(lv_indev_t *indev);
  * @param in_cycle Whether this page should be included in cycle navigation (true) or skipped (false)
  * @return true if registration successful, false otherwise
  */
-bool ui_bridge_register_page(const char *page_id, lv_obj_t **container, bool in_cycle);
+bool ui_bridge_register_page(const char *page_id,
+                             page_create_fn_t create_fn,
+                             bool in_cycle,
+                             ui_bridge_page_on_exit_cb_t on_exit);
 
 /**
  * @brief Switch to specified page

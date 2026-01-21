@@ -10,6 +10,7 @@
 #include <esp_log.h>
 #include <esp_timer.h>
 #include "custom_ui.h"
+#include "customer_ui/new_ui/ui.h"
 
 #define TAG "BaseControl"
 
@@ -135,6 +136,63 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
                 ESP_LOGI(TAG, "Single click");
                 if (strcmp(current_page, PAGE_MUYU) == 0) {
                     lvgl_muyu_click();
+                    break;
+                }
+                if(strcmp(current_page, "CUSTOM_SCREEN") == 0) {
+                    int16_t state = get_custom_screen_state();
+                    if (state == 0 || state == 1)
+                    {
+                        update_containers(state + 1);
+                        if (state == 0)
+                        {
+                            auto& app = Application::GetInstance();
+                            app.PlaySound(Lang::Sounds::OGG_SUCCESS);
+                        }
+                    }
+                    if (state == 2)
+                    {
+                        int16_t index = get_custom_button_index();
+                        switch (index)
+                        {
+                        case 0:
+                            ui_bridge_switch_page("TIME_SCREEN");
+                            break;
+                        case 1:
+                            ui_bridge_switch_page("POMODORO");
+                            break;
+                        case 2:
+                            ui_bridge_switch_page("CSI_SCREEN");
+                            break;
+                        case 3:
+                            ui_bridge_switch_page(PAGE_MUYU);
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                } else {
+                    int16_t state = get_custom_screen_state();
+                    if (state == 2)
+                    {
+                        int16_t index = get_custom_button_index();
+                        switch (index)
+                        {
+                        case 0:
+                            ui_bridge_switch_page("TIME_SCREEN");
+                            break;
+                        case 1:
+                            ui_bridge_switch_page("POMODORO");
+                            break;
+                        case 2:
+                            ui_bridge_switch_page("CSI_SCREEN");
+                            break;
+                        case 3:
+                            ui_bridge_switch_page("PAGE_MUYU");
+                            break;
+                        default:
+                            break;
+                        }
+                    }
                 }
                 break;
             case ECHO_BASE_CMD_RECV_CALIBRATE_START:

@@ -30,7 +30,14 @@ typedef struct {
     lv_coord_t dir_y;
     bool       linear_invalid;
     lv_timer_t *update_timer;  /* Timer for real-time coordinate updates */
+    bool swipe_disabled;  //update!
 } ui_bridge_gesture_state_t;
+
+#define NO_SWIPE_X1  80
+#define NO_SWIPE_Y1  0
+#define NO_SWIPE_X2  280
+#define NO_SWIPE_Y2  200
+#define PAGE_FORBIDDEN "ALARM_SCREEN"
 
 /* Gesture detection state */
 static ui_bridge_gesture_state_t s_gesture_state = {
@@ -149,9 +156,9 @@ static void ui_bridge_gesture_event_cb(lv_event_t *e)
             lv_indev_get_point(indev, &p);
             state->active = true;
             state->handled = false;
+            state->swipe_disabled = false;  // 默认允许滑动
             state->start_x = p.x;
             state->start_y = p.y;
-            state->press_start_time = lv_tick_get();
             state->last_x = p.x;
             state->last_y = p.y;
             state->total_dx = 0;
@@ -163,17 +170,25 @@ static void ui_bridge_gesture_event_cb(lv_event_t *e)
             state->dir_y = 0;
             state->linear_invalid = false;
 
-            /* Create and start timer for real-time coordinate updates */
+            // 如果起点在禁止滑动区域内
+            if (p.x >= NO_SWIPE_X1 && p.x <= NO_SWIPE_X2 &&
+                p.y >= NO_SWIPE_Y1 && p.y <= NO_SWIPE_Y2) {
+                const char *current_page = ui_bridge_get_current_page();
+                if(strcmp(current_page, PAGE_FORBIDDEN) == 0){
+                    state->swipe_disabled = true;
+                    ESP_LOGI(TAG, "Swipe disabled in this area (%ld,%ld)", (long)p.x, (long)p.y);
+                } 
+            }
+
+            /* 创建和启动定时器 */
             if (state->update_timer == nullptr) {
                 state->update_timer = lv_timer_create(ui_bridge_gesture_update_timer_cb, GESTURE_UPDATE_TIMER_PERIOD_MS, state);
-                lv_timer_set_repeat_count(state->update_timer, -1);  /* Repeat indefinitely */
+                lv_timer_set_repeat_count(state->update_timer, -1);
             } else {
                 lv_timer_resume(state->update_timer);
             }
 
             ESP_LOGD(TAG, "press at (%ld, %ld)", (long)p.x, (long)p.y);
-        } else {
-            ESP_LOGW(TAG, "press but indev is NULL");
         }
         break;
     case LV_EVENT_GESTURE:
@@ -213,6 +228,9 @@ static void ui_bridge_gesture_event_cb(lv_event_t *e)
 
         /* Check for swipe gesture on release (if not already handled) */
         if (!state->handled) {
+            if (state->swipe_disabled) {
+                ESP_LOGI(TAG, "Swipe ignored due to disabled region");
+            } else {
             bool magnitude_enough = (LV_ABS(dx) >= UI_BRIDGE_GESTURE_SWIPE_THRESHOLD) ||
                                     (LV_ABS(dy) >= UI_BRIDGE_GESTURE_SWIPE_THRESHOLD);
 
@@ -251,7 +269,7 @@ static void ui_bridge_gesture_event_cb(lv_event_t *e)
                 }
                 ESP_LOGD(TAG, "press detected: %d (duration: %lu ms, dx: %ld, dy: %ld)", gesture, press_duration, LV_ABS(dx), LV_ABS(dy));
             }
-        }
+        }}
 
         /* Update last position for next gesture */
         state->last_x = p.x;

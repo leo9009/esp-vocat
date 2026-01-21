@@ -34,6 +34,33 @@ static void ui_bridge_base_container_event_cb(lv_event_t *e)
     }
 }
 
+// 1️⃣ home 页面创建函数
+static lv_obj_t* ui_base_container_create(lv_obj_t *parent)
+{
+    static lv_obj_t *s_base_container = nullptr;
+    if (!s_base_container) {
+        s_base_container = lv_obj_create(parent);
+        lv_obj_remove_style_all(s_base_container);
+        lv_obj_set_size(s_base_container, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+        lv_obj_align(s_base_container, LV_ALIGN_TOP_LEFT, 0, 0);
+        lv_obj_set_style_bg_opa(s_base_container, LV_OPA_TRANSP, 0);
+        lv_obj_clear_flag(s_base_container, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_clear_flag(s_base_container, LV_OBJ_FLAG_CLICKABLE);
+
+        // 中间 icon
+        lv_obj_t *s_center_icon = lv_obj_create(s_base_container);
+        lv_obj_remove_style_all(s_center_icon);
+        lv_obj_set_size(s_center_icon, 150, 150);
+        lv_obj_align(s_center_icon, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_style_bg_opa(s_center_icon, LV_OPA_TRANSP, 0);
+        lv_obj_clear_flag(s_center_icon, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(s_center_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(s_center_icon, ui_bridge_base_container_event_cb, LV_EVENT_ALL, NULL);
+    }
+    return s_base_container;
+}
+
+// 2️⃣ 初始化函数改造
 void ui_bridge_init(emote::EmoteDisplay *display)
 {
     if (display) {
@@ -41,28 +68,12 @@ void ui_bridge_init(emote::EmoteDisplay *display)
         ESP_LOGI(TAG, "Cached emote display pointer: %p", (void*)display);
     }
 
-    /* Create base emote UI container */
-    s_base_container = lv_obj_create(NULL);
-    lv_obj_remove_style_all(s_base_container);
-    lv_obj_set_size(s_base_container, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-    lv_obj_align(s_base_container, LV_ALIGN_TOP_LEFT, 0, 0);
-    lv_obj_set_style_bg_opa(s_base_container, LV_OPA_TRANSP, 0);
-    lv_obj_clear_flag(s_base_container, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_clear_flag(s_base_container, LV_OBJ_FLAG_CLICKABLE);  /* Disable click on full screen */
+    // root screen
+    lv_obj_t *root_screen = lv_scr_act();
 
-    /* Register base container as default page */
-    ui_bridge_register_page(UI_BRIDGE_PAGE_HOME, &s_base_container, true);
-    ui_bridge_switch_page(UI_BRIDGE_PAGE_HOME);  /* Set as default page */
-
-    s_center_icon = lv_obj_create(s_base_container);
-    lv_obj_remove_style_all(s_center_icon);
-    lv_obj_set_size(s_center_icon, 150, 150);
-    lv_obj_align(s_center_icon, LV_ALIGN_CENTER, 0, 0);  /* Center the icon */
-    lv_obj_set_style_bg_opa(s_center_icon, LV_OPA_TRANSP, 0);
-    lv_obj_clear_flag(s_center_icon, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_add_flag(s_center_icon, LV_OBJ_FLAG_CLICKABLE);
-    /* Only monitor events on the center icon */
-    lv_obj_add_event_cb(s_center_icon, ui_bridge_base_container_event_cb, LV_EVENT_ALL, NULL);
+    // 注册 home 页面（常驻）
+    ui_bridge_register_page(UI_BRIDGE_PAGE_HOME, ui_base_container_create, true, NULL);
+    ui_bridge_switch_page(UI_BRIDGE_PAGE_HOME);  // 切换到 home
 
     ESP_LOGI(TAG, "UI bridge initialized for %dx%d", DISPLAY_WIDTH, DISPLAY_HEIGHT);
 }

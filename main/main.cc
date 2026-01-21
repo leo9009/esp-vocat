@@ -14,7 +14,7 @@
 #define TAG "main"
 
 
-#define MEMORY_MONITOR 0
+#define MEMORY_MONITOR 1
 
 #if MEMORY_MONITOR
 

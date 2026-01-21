@@ -5,8 +5,8 @@
 #include <stdint.h>
 #include "esp_lv_adapter.h"
 #include "ui_bridge.h"
-#include "alarm_api.h"
 
+#include "alarm_api.h"
 #include "alarm_muyu.h"
 #include "alarm_pomodoro.h"
 #include "alarm_sleep_24h.h"
@@ -19,6 +19,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+typedef struct {
+    uint16_t start;   // 起始索引
+    uint16_t end;     // 结束索引（含）
+} active_segment_t;
+
+#define MAX_ACTIVE_SEGMENTS 16  // 一天内通常不会很多
+
+typedef struct {
+    active_segment_t segments[MAX_ACTIVE_SEGMENTS];
+    uint8_t count;
+} active_segment_list_t;
 
 // Font declarations
 LV_FONT_DECLARE(lv_font_montserrat_20);

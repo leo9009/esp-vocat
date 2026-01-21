@@ -42,7 +42,7 @@ static void touch_btn_event_cb(void *button_handle, void *usr_data)
     button_event_t event = iot_button_get_event((button_handle_t)button_handle);
 
     constexpr int PRESS_DOWN_TRIGGER_COUNT = 3;
-    constexpr int PRESS_DOWN_TIME_WINDOW_MS = 1500; // 1.5 秒内三次
+    constexpr int PRESS_DOWN_TIME_WINDOW_MS = 3000; // 1.5 秒内三次
 
     static int press_down_count = 0;
     static int64_t first_press_time_ms = 0;
