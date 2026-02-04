@@ -244,6 +244,7 @@ bool ui_bridge_register_page(const char *page_id,
 
 ui_bridge_page_node_t *ui_bridge_register_page2(const char *page_id,
     page_create_fn_t create_fn,
+    page_event_callback_register_fn_t event_register_cb,
     const char *prev_id,
     const char *next_id,
     const char *up_id,
@@ -267,6 +268,7 @@ ui_bridge_page_node_t *ui_bridge_register_page2(const char *page_id,
     new_node->page_id = page_id;
     new_node->create_fn = create_fn;
     new_node->on_exit = on_exit;
+    new_node->event_callback_fn = event_register_cb;
 
     // 邻接关系：允许先注册后补链（找不到就先置空）
     if (prev_id) {
@@ -343,7 +345,11 @@ void ui_bridge_switch_page(const char *page_id)
         lv_obj_clear_flag(g_home_container, LV_OBJ_FLAG_HIDDEN);
     } else {
         // 创建动态页面
+        // 懒加载，在这里才做页面的初始化
         g_current_container = node->create_fn(g_root_screen);
+        if (node->event_callback_fn != NULL) {
+            node->event_callback_fn();
+        }
         if (g_current_container) {
             lv_obj_set_size(g_current_container, LV_PCT(100), LV_PCT(100));
             lv_obj_align(g_current_container, LV_ALIGN_TOP_LEFT, 0, 0);

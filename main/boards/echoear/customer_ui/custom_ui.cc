@@ -11,6 +11,8 @@
 #include "new_ui/ui.h"
 #include "../app_weather.h"
 #include "ui_bridge.h"
+#include "new_ui/screens_helpers/ui_csi_screen_helper.hpp"
+#include "new_ui/screens_helpers/ui_csi_linechart_Screen_helper.hpp"
 
 #define TAG "custom_ui"
 
@@ -80,19 +82,34 @@ void custom_ui_create(void)
     // ui_bridge_register_page("CUSTOM_SCREEN", ui_custom_screen_screen_init, true, NULL);
     // ui_bridge_register_page("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, true, NULL);
 
-    s_page_map["TIME_SCREEN"] = ui_bridge_register_page2("TIME_SCREEN", ui_Time_Screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map[PAGE_MUYU] = ui_bridge_register_page2(PAGE_MUYU, alarm_muyu_create_with_parent, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["CSI_SCREEN"] = ui_bridge_register_page2("CSI_SCREEN", ui_csi_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["CSI_LINECHART"] = ui_bridge_register_page2("CSI_LINECHART", ui_csi_linechart_Screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["ALARM_SCREEN"] = ui_bridge_register_page2("ALARM_SCREEN", ui_alarm_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["ALARM_SWITCH"] = ui_bridge_register_page2("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["POMODORO"] = ui_bridge_register_page2("POMODORO", ui_pomodoro_screen_screen_init, NULL, NULL, NULL, NULL, settings_page_on_exit);
-    s_page_map["POMODORO_INFO"] = ui_bridge_register_page2("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["ALARM_INFO"] = ui_bridge_register_page2("ALARM_INFO", ui_alarm_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["CULTIVATE_INFO"] = ui_bridge_register_page2("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["ECHOEAR_INFO"] = ui_bridge_register_page2("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["CUSTOM_SCREEN"] = ui_bridge_register_page2("CUSTOM_SCREEN", ui_custom_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
-    s_page_map["CULTIVATE_SCREEN"] = ui_bridge_register_page2("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["TIME_SCREEN"] = ui_bridge_register_page2("TIME_SCREEN", ui_Time_Screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map[PAGE_MUYU] = ui_bridge_register_page2(PAGE_MUYU, alarm_muyu_create_with_parent, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CSI_SCREEN"] = ui_bridge_register_page2("CSI_SCREEN", ui_csi_screen_screen_init, 
+        ui_csi_event_callback_register, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CSI_LINECHART"] = ui_bridge_register_page2("CSI_LINECHART", ui_csi_linechart_Screen_screen_init, 
+        ui_csi_linechart_Screen_event_callback_register, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_SCREEN"] = ui_bridge_register_page2("ALARM_SCREEN", ui_alarm_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_SWITCH"] = ui_bridge_register_page2("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, 
+        nullptr,  NULL, NULL, NULL, NULL, NULL);
+    s_page_map["POMODORO"] = ui_bridge_register_page2("POMODORO", ui_pomodoro_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, settings_page_on_exit);
+    s_page_map["POMODORO_SCREEN1"] = ui_bridge_register_page2("POMODORO_SCREEN1", ui_pomodoro_screen1_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, settings_page_on_exit1);
+    s_page_map["POMODORO_INFO"] = ui_bridge_register_page2("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_INFO"] = ui_bridge_register_page2("ALARM_INFO", ui_alarm_info_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CULTIVATE_INFO"] = ui_bridge_register_page2("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ECHOEAR_INFO"] = ui_bridge_register_page2("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CUSTOM_SCREEN"] = ui_bridge_register_page2("CUSTOM_SCREEN", ui_custom_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CULTIVATE_SCREEN"] = ui_bridge_register_page2("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
 
     s_page_map[UI_BRIDGE_PAGE_HOME]->prev = s_page_map["CULTIVATE_SCREEN"];
     s_page_map[UI_BRIDGE_PAGE_HOME]->next = s_page_map["POMODORO"];
@@ -112,7 +129,12 @@ void custom_ui_create(void)
     s_page_map["POMODORO"]->prev = s_page_map[UI_BRIDGE_PAGE_HOME];   
     s_page_map["POMODORO"]->next = s_page_map["ALARM_SCREEN"];
     s_page_map["POMODORO"]->up = s_page_map["POMODORO_INFO"];
-    s_page_map["POMODORO"]->down = nullptr; // 放松页面，暂无
+    s_page_map["POMODORO"]->down = s_page_map["POMODORO_SCREEN1"];
+
+    s_page_map["POMODORO_SCREEN1"]->prev = nullptr;
+    s_page_map["POMODORO_SCREEN1"]->next = nullptr;
+    s_page_map["POMODORO_SCREEN1"]->up = s_page_map["POMODORO"];
+    s_page_map["POMODORO_SCREEN1"]->down = nullptr;
 
     s_page_map["TIME_SCREEN"]->prev = nullptr;
     s_page_map["TIME_SCREEN"]->next = nullptr;

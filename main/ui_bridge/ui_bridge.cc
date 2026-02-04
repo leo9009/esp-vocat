@@ -74,7 +74,7 @@ void ui_bridge_init(emote::EmoteDisplay *display)
     // 注册 home 页面（常驻）
     // ui_bridge_register_page(UI_BRIDGE_PAGE_HOME, ui_base_container_create, true, NULL);
     // ui_bridge_switch_page(UI_BRIDGE_PAGE_HOME);  // 切换到 home
-    s_page_map[UI_BRIDGE_PAGE_HOME] = ui_bridge_register_page2(UI_BRIDGE_PAGE_HOME, ui_base_container_create, NULL, NULL, NULL, NULL, NULL);
+    s_page_map[UI_BRIDGE_PAGE_HOME] = ui_bridge_register_page2(UI_BRIDGE_PAGE_HOME, ui_base_container_create, nullptr, NULL, NULL, NULL, NULL, NULL);
     ui_bridge_switch_page(UI_BRIDGE_PAGE_HOME);  // 切换到 home
 
     ESP_LOGI(TAG, "UI bridge initialized for %dx%d", DISPLAY_WIDTH, DISPLAY_HEIGHT);

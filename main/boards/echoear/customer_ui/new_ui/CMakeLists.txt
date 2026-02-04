@@ -53,6 +53,9 @@ SET(SOURCES screens/ui_Time_Screen.c
     fonts/ui_font_Heiti20medium.c
     fonts/ui_font_Heiti24New.c
     fonts/ui_font_Heiti18medium.c
+    screens_helpers/event_register.hpp
+    screens_helpers/ui_csi_screen_helper.hpp
+    screens_helpers/ui_csi_linechart_Screen_helper.hpp
     )
 
 add_library(ui ${SOURCES})

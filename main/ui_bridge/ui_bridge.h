@@ -25,10 +25,12 @@ extern "C" {
 
 typedef lv_obj_t* (*page_create_fn_t)(lv_obj_t *parent);
 typedef bool (*ui_bridge_page_on_exit_cb_t)(const char *target_page);
+typedef void (*page_event_callback_register_fn_t)(void);
 
 typedef struct ui_bridge_page_node {
     const char *page_id;
     page_create_fn_t create_fn;   // 关键：保存创建函数，不保存 container
+    page_event_callback_register_fn_t event_callback_fn;
     bool in_cycle;
     ui_bridge_page_on_exit_cb_t on_exit;  // 👈 新增
     struct ui_bridge_page_node *next;
@@ -93,6 +95,7 @@ bool ui_bridge_register_page(const char *page_id,
 
 ui_bridge_page_node_t *ui_bridge_register_page2(const char *page_id,
                             page_create_fn_t create_fn,
+                            page_event_callback_register_fn_t event_register_cb,
                             const char *prev_id,
                             const char *next_id,
                             const char *up_id,
