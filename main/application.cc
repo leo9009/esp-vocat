@@ -539,7 +539,7 @@ void Application::Start() {
     SetDeviceState(kDeviceStateIdle);
 
     has_server_time_ = ota.HasServerTime();
-    csi_init(); // Initialize CSI HMS dem
+    //csi_init(); // Initialize CSI HMS dem
     esp_err_t ret = sd_file_loader_init(); // Initialize SD file loader
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize SD file loader");

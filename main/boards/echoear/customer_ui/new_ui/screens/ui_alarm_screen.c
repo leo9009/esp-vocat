@@ -112,8 +112,8 @@ static void update_knob_positions()
         return;
     }
 
-    lv_coord_t arc_size = 346;
-    lv_coord_t arc_width = 56;
+    lv_coord_t arc_size = 342;
+    lv_coord_t arc_width = 45;
     lv_coord_t radius = arc_size / 2 - arc_width / 2;
     lv_coord_t center_x = arc_size / 2;
     lv_coord_t center_y = arc_size / 2;
@@ -130,7 +130,7 @@ static void update_knob_positions()
         lv_coord_t end_y   = (lv_coord_t)(radius * sinf(end_rad));
         ESP_LOGI("UPDATE_KNOB", "display_angle: %d, end_rad: %f, end_x: %d, end_y: %d", display_angle, end_rad, end_x, end_y);
         lv_obj_set_pos(ui_alarm_indicator, end_x, end_y);
-        lv_label_set_text_fmt(ui_alarm_indicator_label, "%.1fh", (float)alarm_stored_time / 60.0f);
+        lv_label_set_text_fmt(ui_alarm_indicator_label, "%.1f", (float)alarm_stored_time / 60.0f);
     }
 }
 
@@ -374,23 +374,23 @@ lv_obj_t * ui_alarm_screen_screen_init(lv_obj_t *parent)
     lv_obj_set_style_text_font(ui_alarm_rt_label, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_alarm_arc = lv_arc_create(ui_alarm_screen);
-    lv_obj_set_width(ui_alarm_arc, 346);
-    lv_obj_set_height(ui_alarm_arc, 346);
+    lv_obj_set_width(ui_alarm_arc, 342);
+    lv_obj_set_height(ui_alarm_arc, 342);
     lv_obj_set_align(ui_alarm_arc, LV_ALIGN_CENTER);
     lv_arc_set_value(ui_alarm_arc, 0);
     lv_arc_set_bg_angles(ui_alarm_arc, 104, 181);
     lv_obj_set_style_arc_color(ui_alarm_arc, lv_color_hex(0xF2601A), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_arc_opa(ui_alarm_arc, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_arc_width(ui_alarm_arc, 56, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_width(ui_alarm_arc, 45, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_clear_flag(ui_alarm_arc, LV_OBJ_FLAG_CLICKABLE);    // 禁止点击
     lv_obj_set_style_bg_color(ui_alarm_arc, lv_color_hex(0xFFFFFF), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_alarm_arc, 0, LV_PART_KNOB | LV_STATE_DEFAULT);
 
     ui_alarm_indicator = lv_obj_create(ui_alarm_screen);
-    lv_obj_set_width(ui_alarm_indicator, 50);
-    lv_obj_set_height(ui_alarm_indicator, 50);
-    lv_obj_set_x(ui_alarm_indicator, -36);
-    lv_obj_set_y(ui_alarm_indicator, 140);
+    lv_obj_set_width(ui_alarm_indicator, 38);
+    lv_obj_set_height(ui_alarm_indicator, 38);
+    lv_obj_set_x(ui_alarm_indicator, -47);
+    lv_obj_set_y(ui_alarm_indicator, 142);
     lv_obj_set_align(ui_alarm_indicator, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_alarm_indicator, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_alarm_indicator, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -402,10 +402,10 @@ lv_obj_t * ui_alarm_screen_screen_init(lv_obj_t *parent)
     lv_obj_set_width(ui_alarm_indicator_label, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_alarm_indicator_label, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_alarm_indicator_label, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_alarm_indicator_label, "6.0h");
+    lv_label_set_text(ui_alarm_indicator_label, "6.0");
     lv_obj_set_style_text_color(ui_alarm_indicator_label, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_alarm_indicator_label, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_alarm_indicator_label, &ui_font_Heiti20New, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_alarm_indicator_label, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Hour_Roller = lv_roller_create(ui_alarm_screen);
     lv_roller_set_options(ui_Hour_Roller,

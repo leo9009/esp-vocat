@@ -10,6 +10,7 @@
 #include "csi_hms.h"
 #include "new_ui/ui.h"
 #include "../app_weather.h"
+#include "application.h"
 
 #define TAG "custom_ui"
 
@@ -47,6 +48,18 @@ static bool custom_ui_page_switch_callback(const char *pre_page, void *user_data
             (current_page == NULL || strcmp(current_page, "POMODORO") != 0)) {
         pomodoro_timer_stop();
     }
+    if (current_page != NULL && strcmp(current_page, "POMODORO") == 0 &&
+            (pre_page == NULL || strcmp(pre_page, "POMODORO") != 0)) {
+        pomodoro_timer_start(120);
+    }
+    if (current_page != NULL && strcmp(current_page, "POMODORO_SCREEN1") == 0 &&
+            (pre_page == NULL || strcmp(pre_page, "POMODORO_SCREEN1") != 0)) {
+        pomodoro1_timer_start(120);
+    }
+    if (pre_page != NULL && strcmp(pre_page, "POMODORO_SCREEN1") == 0 &&
+            (current_page == NULL || strcmp(current_page, "POMODORO_SCREEN1") != 0)) {
+        pomodoro1_timer_stop();
+    }
     return false;  /* Use default switch */
 }
 
@@ -60,12 +73,13 @@ void custom_ui_create(void)
     ui_bridge_register_page("ALARM_SCREEN", ui_alarm_screen_screen_init, true, NULL);
     ui_bridge_register_page("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, false, NULL);
     ui_bridge_register_page("POMODORO", ui_pomodoro_screen_screen_init, true, settings_page_on_exit);
+    ui_bridge_register_page("POMODORO_SCREEN1", ui_pomodoro_screen1_screen_init, true, settings_page_on_exit1);
+    ui_bridge_register_page("CUSTOM_SCREEN", ui_custom_screen_screen_init, true, NULL);
+    ui_bridge_register_page("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, true, NULL);
     // ui_bridge_register_page("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, true, NULL);
     // ui_bridge_register_page("ALARM_INFO", ui_alarm_info_screen_screen_init, true, NULL);
     // ui_bridge_register_page("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, true, NULL);
     // ui_bridge_register_page("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, true, NULL);
-    ui_bridge_register_page("CUSTOM_SCREEN", ui_custom_screen_screen_init, true, NULL);
-    ui_bridge_register_page("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, true, NULL);
 
     ui_bridge_set_page_switch_callback(custom_ui_page_switch_callback, NULL);
 }

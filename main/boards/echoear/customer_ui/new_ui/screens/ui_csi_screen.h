@@ -43,6 +43,14 @@ void update_hms_chart(int day_offset);
 
 int get_hms_recorded_days();
 
+int get_hms_targeted_day();
+
+int get_hms_targeted_month();
+
+void set_hms_targeted_day(int day);
+
+void set_hms_targeted_month(int month);
+
 void ui_build_active_arcs(lv_obj_t *parent,
                                   const active_segment_list_t *segments,time_t timestamp);
 

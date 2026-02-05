@@ -48,6 +48,11 @@ lv_obj_t * ui_Label5 = NULL;
 lv_obj_t * ui_Label6 = NULL;
 lv_obj_t * ui_Label7 = NULL;
 lv_obj_t * ui_Label8 = NULL;
+
+static int recorded_days = 0;
+static int targeted_day = 0;
+static int targeted_month = 0;
+
 // event funtions
 void ui_event_csi_last_icon(lv_event_t * e)
 {
@@ -121,7 +126,7 @@ lv_obj_t *ui_csi_screen_screen_init(lv_obj_t *parent)
     lv_obj_align(ui_csi_screen, LV_ALIGN_TOP_LEFT, 0, 0);    // 对齐父对象左上角
 
     ui_Image4 = lv_image_create(ui_csi_screen);
-    lv_image_set_src(ui_Image4, &ui_img_base_png);
+    lv_image_set_src(ui_Image4, &ui_img_csi_bg_png);
     lv_obj_set_width(ui_Image4, LV_SIZE_CONTENT);   /// 1440
     lv_obj_set_height(ui_Image4, LV_SIZE_CONTENT);    /// 1440
     lv_obj_set_align(ui_Image4, LV_ALIGN_CENTER);
@@ -314,10 +319,97 @@ void ui_csi_screen_screen_destroy(void)
 
 }
 
-static int recorded_days = 0;
+void event_csi_switch_last_day(lv_event_t * e)
+{
+	ESP_LOGI("UI_EVENTS", "recorded_days %d", recorded_days);
+	if (targeted_day <= recorded_days - 1) {
+		targeted_day++;
+		ESP_LOGI("UI_EVENTS", "Switching to day %d", targeted_day);
+		ui_destroy_active_arcs();
+		update_hms_chart(targeted_day);
+	} else {
+		ESP_LOGI("UI_EVENTS", "Already at the earliest recorded day");
+	}
+}
+void event_csi_switch_next_day(lv_event_t * e)
+{
+	ESP_LOGI("UI_EVENTS", "recorded_days %d", recorded_days);
+	if (targeted_day > 0) {
+		targeted_day--;
+		ESP_LOGI("UI_EVENTS", "Switching to day %d", targeted_day);
+		ui_destroy_active_arcs();
+		update_hms_chart(targeted_day);
+	} else {
+		ESP_LOGI("UI_EVENTS", "Already at the latest recorded day");
+	}
+}
 
-int get_hms_recorded_days(){
-    return recorded_days;
+void event_csi_switch_chart(lv_event_t * e)
+{
+	ESP_LOGI("UI_EVENTS", "Switching chart");
+	const char *current_page = ui_bridge_get_current_page();
+	if(strcmp(current_page, "CSI_SCREEN") == 0){
+		ui_bridge_switch_page("CSI_LINECHART");
+		update_csi_line_chart(targeted_day);
+	} else if(strcmp(current_page, "CSI_LINECHART") == 0){
+		ui_bridge_switch_page("CSI_SCREEN");
+		update_hms_chart(targeted_day);
+	}
+	
+}
+
+void event_csi_switch_date(lv_event_t * e)
+{
+	ESP_LOGI("UI_EVENTS", "Switching date");
+	lv_obj_remove_flag(ui_date_change_panel, LV_OBJ_FLAG_HIDDEN); 
+	lv_obj_move_foreground(ui_date_change_panel);
+	update_date_change_panel(targeted_month,targeted_day,recorded_days);
+}
+
+void event_csi_switch_last_month(lv_event_t * e){
+	ESP_LOGI("UI_EVENTS", "Switching last month");
+	targeted_month++;
+	update_date_change_panel(targeted_month,targeted_day,recorded_days);
+}
+void event_csi_switch_next_month(lv_event_t * e){
+	ESP_LOGI("UI_EVENTS", "Switching next month");
+	targeted_month--;
+	update_date_change_panel(targeted_month,targeted_day,recorded_days);
+}
+
+void event_csi_switch_detail_date(lv_event_t *e, int day)
+{
+    ESP_LOGI("UI_EVENTS", "Clicked day: %d", day);
+
+    /* 获取今天 */
+    time_t now = time(NULL);
+    struct tm tm_today;
+    localtime_r(&now, &tm_today);
+
+    /* 获取显示的年月，这里假设 month_offset 已经在全局或可以传入 */
+    struct tm tm_display = tm_today;
+    tm_display.tm_mon -= targeted_month;
+    tm_display.tm_mday = 1; // 先设置为本月第一天
+    mktime(&tm_display);
+
+    /* 构建点击的日期的 tm 结构 */
+    struct tm tm_clicked = tm_display;
+    tm_clicked.tm_mday = day;
+    mktime(&tm_clicked); // 自动处理跨月/跨年
+
+    /* 计算 target_day = 点击日期 - 今日 的天数差 */
+    time_t t_clicked = mktime(&tm_clicked);
+    time_t t_today   = mktime(&tm_today);
+
+    targeted_day = -(int)((t_clicked - t_today) / 86400); // 秒差转天数
+
+    ESP_LOGI("UI_EVENTS", "Targeted day offset from today: %d", targeted_day);
+	lv_obj_add_flag(ui_date_change_panel, LV_OBJ_FLAG_HIDDEN); 
+	lv_obj_move_foreground(ui_date_change_panel);
+	ui_destroy_active_arcs();
+	update_hms_chart(targeted_day);
+
+    /* 之后可以调用 update_date_change_panel 或者更新日历小黄点 */
 }
 
 static void extract_active_segments(const time_status_t *status,
@@ -522,6 +614,16 @@ void update_hms_chart(int day_offset)
     // } else {
     //     lv_obj_clear_flag(ui_img_false, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE); 
     // }
+    if (targeted_day == 0) {
+        lv_obj_add_flag(ui_csi_next_icon, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(ui_csi_last_icon, LV_OBJ_FLAG_HIDDEN); 
+    } else if (targeted_day > recorded_days - 1) {
+        lv_obj_add_flag(ui_csi_last_icon, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(ui_csi_next_icon, LV_OBJ_FLAG_HIDDEN); 
+    } else {
+        lv_obj_clear_flag(ui_csi_next_icon, LV_OBJ_FLAG_HIDDEN); 
+        lv_obj_clear_flag(ui_csi_last_icon, LV_OBJ_FLAG_HIDDEN); 
+    }
     lv_obj_move_foreground(ui_csi_last_icon);
     lv_obj_move_foreground(ui_csi_next_icon);
     lv_obj_move_foreground(ui_csi_cat_icon);

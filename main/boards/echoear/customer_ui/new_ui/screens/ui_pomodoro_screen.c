@@ -25,10 +25,10 @@ lv_obj_t * ui_exit_button_label1 = NULL;
 lv_obj_t * ui_exit_button2 = NULL;
 lv_obj_t * ui_exit_button_label2 = NULL;
 
-#define POMODORO_TIME_0 12 
-#define POMODORO_TIME_1 150
-#define POMODORO_TIME_2 30
-#define POMODORO_TIME_3 120
+#define POMODORO_TIME_0 120
+#define POMODORO_TIME_1 1500
+#define POMODORO_TIME_2 300
+#define POMODORO_TIME_3 1200
 
 static int16_t pomodoro_time = POMODORO_TIME_0;
 static int16_t pomodoro_max_time = POMODORO_TIME_0;
@@ -38,7 +38,7 @@ static int16_t finished_period = 0;
 static char g_target_page[32];  // 最多 31 个字符 + 1 个 '\0'
 static bool pause_state = false;
 
-#define POMODORO_INTERVAL_MS 100
+#define POMODORO_INTERVAL_MS 1000
 
 static void state_change_screens(){
     switch(pomodoro_state) {
@@ -192,8 +192,12 @@ static void pomodoro_timer_cb(lv_timer_t *timer)
         state_change_screens();
     } else {
         lv_arc_set_value(ui_pomodoro_arc, (int32_t)((pomodoro_time / (float)pomodoro_max_time) * 100.0f));
-        lv_label_set_text_fmt(ui_pomodoro_time_label, "%02d : %02d", pomodoro_time/60, pomodoro_time%60);
-    }
+        if (pomodoro_state == 1) {
+            lv_label_set_text_fmt(ui_pomodoro_time_label, "%02d : %02d", (POMODORO_TIME_1 - pomodoro_time)/60, (POMODORO_TIME_1 - pomodoro_time)%60);
+        } else {
+            lv_label_set_text_fmt(ui_pomodoro_time_label, "%02d : %02d", pomodoro_time/60, pomodoro_time%60);
+        }
+    } 
 }
 
 void pomodoro_timer_stop(void)
@@ -222,11 +226,11 @@ bool settings_page_on_exit(const char *target_page)
 {
     strcpy(g_target_page, target_page);
     if (pomodoro_state != 1){
-        return true;   // 👈 阻止立刻切换
+        return true;   
     } else {
         lv_obj_clear_flag(ui_pomodoro_exit_panel, LV_OBJ_FLAG_HIDDEN);     /// Flags
         pause_state = true;
-        return false;   // 👈 阻止立刻切换
+        return false;   
     }
 }
 
@@ -433,7 +437,6 @@ lv_obj_t * ui_pomodoro_screen_screen_init(lv_obj_t * parent)
 
     lv_arc_set_value(ui_pomodoro_arc, (int32_t)((pomodoro_time / (float)pomodoro_max_time) * 100.0f));
     lv_label_set_text_fmt(ui_pomodoro_time_label, "%02d : %02d", pomodoro_time/60, pomodoro_time%60);
-    pomodoro_timer_start(pomodoro_time);
     state_change_screens();
     pause_state = false;
 

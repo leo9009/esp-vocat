@@ -23,6 +23,7 @@ extern "C" {
 #include "screens/ui_alarm_screen.h"
 #include "screens/ui_alarm_switch_screen.h"
 #include "screens/ui_pomodoro_screen.h"
+#include "screens/ui_pomodoro_screen1.h"
 #include "screens/ui_pomodoro_info_screen.h"
 #include "screens/ui_alarm_info_screen.h"
 #include "screens/ui_cultivate_info_screen.h"
@@ -41,7 +42,7 @@ extern lv_obj_t * ui____initial_actions0;
 LV_IMG_DECLARE(ui_img_cat_day_png);    // assets/cat_day.png
 LV_IMG_DECLARE(ui_img_cat_night_png);    // assets/cat_night.png
 LV_IMG_DECLARE(ui_img_sunny_png);    // assets/sunny.png
-LV_IMG_DECLARE(ui_img_base_png);    // assets/base.png
+LV_IMG_DECLARE(ui_img_csi_bg_png);    // assets/csi_bg.png
 LV_IMG_DECLARE(ui_img_desk_fill_png);    // assets/Desk_fill.png
 LV_IMG_DECLARE(ui_img_subtract_png);    // assets/Subtract.png
 LV_IMG_DECLARE(ui_img_cloudy_png);    // assets/cloudy.png
@@ -86,6 +87,8 @@ LV_IMG_DECLARE(ui_img_favorite_fill_png);
 LV_IMG_DECLARE(muyu_white);
 LV_IMG_DECLARE(ui_img_skip_icon_png);
 LV_IMG_DECLARE(ui_img_cat_sad_png);
+LV_IMG_DECLARE(ui_img_cat_sweeping_png);
+LV_IMG_DECLARE(ui_img_dialog_box_png);
 
 // FONTS
 LV_FONT_DECLARE(ui_font_Sofia140);

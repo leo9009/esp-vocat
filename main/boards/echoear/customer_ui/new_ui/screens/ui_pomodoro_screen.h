@@ -16,7 +16,6 @@ extern bool settings_page_on_exit(const char *target_page);
 extern void pomodoro_timer_start(int seconds);
 extern void ui_pomodoro_screen_screen_destroy(void);
 extern void pomodoro_timer_stop(void);
-extern void pomodoro_timer_start(int seconds);
 extern lv_obj_t * ui_pomodoro_screen;
 extern lv_obj_t * ui_pomodoro_time_label;
 extern lv_obj_t * ui_state_label;
