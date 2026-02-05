@@ -254,7 +254,10 @@ static void ui_bridge_gesture_event_cb(lv_event_t *e)
                 }
 
                 ESP_LOGE(TAG, "Detected: %s", ui_bridge_gesture_to_string(gesture));
-                ui_bridge_handle_gesture_navigation(gesture);
+                const char *current_page = ui_bridge_get_current_page();
+                if (current_page) {
+                    ui_bridge_handle_gesture_navigation2(gesture, current_page);
+                }
                 state->handled = true;
             } else if (!linear_enough && magnitude_enough) {
                 ESP_LOGW(TAG, "Rejected: path not linear (path=%.1f, limit=%.1f, invalid=%d)",

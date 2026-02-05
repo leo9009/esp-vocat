@@ -3,6 +3,10 @@
 
 #include "lvgl.h"
 
+#ifdef __cplusplus
+#include <string>
+#include <unordered_map>
+#endif
 /**
  * @file ui_bridge.h
  * @brief Bridge between LVGL and xiaozhi display module
@@ -28,6 +32,9 @@ typedef struct ui_bridge_page_node {
     bool in_cycle;
     ui_bridge_page_on_exit_cb_t on_exit;  // 👈 新增
     struct ui_bridge_page_node *next;
+    struct ui_bridge_page_node *prev;
+    struct ui_bridge_page_node *up;
+    struct ui_bridge_page_node *down;
 } ui_bridge_page_node_t;
 
 /**
@@ -84,6 +91,14 @@ bool ui_bridge_register_page(const char *page_id,
                              bool in_cycle,
                              ui_bridge_page_on_exit_cb_t on_exit);
 
+ui_bridge_page_node_t *ui_bridge_register_page2(const char *page_id,
+                            page_create_fn_t create_fn,
+                            const char *prev_id,
+                            const char *next_id,
+                            const char *up_id,
+                            const char *down_id,
+                            ui_bridge_page_on_exit_cb_t on_exit);
+
 /**
  * @brief Switch to specified page
  *
@@ -113,6 +128,9 @@ void ui_bridge_set_page_switch_callback(ui_bridge_page_switch_cb_t cb, void *use
 
 #ifdef __cplusplus
 }
+
+// C++ only: page_id -> node quick lookup table
+extern std::unordered_map<std::string, ui_bridge_page_node_t *> s_page_map;
 #endif
 
 #endif // LVGL_DISPLAY_BRIDGE_H

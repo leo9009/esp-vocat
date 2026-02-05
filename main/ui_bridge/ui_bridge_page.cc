@@ -10,6 +10,7 @@
 #define TAG "ui_bridge"
 
 static ui_bridge_page_node_t *s_page_list = NULL;  /* Linked list head */
+std::unordered_map<std::string, ui_bridge_page_node_t *> s_page_map;
 
 static lv_obj_t *g_root_screen = NULL;
 static lv_obj_t *g_current_container = NULL;
@@ -122,6 +123,83 @@ void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type)
         /* Call custom callback if set */
 }
 
+void ui_bridge_handle_gesture_navigation2(ui_bridge_gesture_type_t gesture_type, const char *current_page)
+{
+    if (!current_page) {
+        ESP_LOGE(TAG, "Current page is NULL");
+        return;
+    }
+
+    auto it = s_page_map.find(current_page);
+    if (it == s_page_map.end() || it->second == nullptr) {
+        ESP_LOGE(TAG, "Current page not registered in s_page_map: %s", current_page);
+        return;
+    }
+    ui_bridge_page_node_t *node = it->second;
+
+    switch (gesture_type) {
+    case UI_BRIDGE_GESTURE_SWIPE_LEFT:
+        if (node->next && node->next->page_id) {
+            if (node->on_exit) {
+                bool allow = node->on_exit(node->next->page_id);
+                if (!allow) {
+                    ESP_LOGI(TAG, "Page %s blocked exit", current_page);
+                    return;
+                }
+            }     
+            ui_bridge_switch_page(node->next->page_id);
+        } else {
+            ESP_LOGE(TAG, "Page %s has no next page", current_page);
+        }
+        break;
+    case UI_BRIDGE_GESTURE_SWIPE_RIGHT:
+        if (node->prev && node->prev->page_id) {
+            if (node->on_exit) {
+                bool allow = node->on_exit(node->prev->page_id);
+                if (!allow) {
+                    ESP_LOGI(TAG, "Page %s blocked exit", current_page);
+                    return;
+                }
+            }
+            ui_bridge_switch_page(node->prev->page_id);
+        } else {
+            ESP_LOGE(TAG, "Page %s has no previous page", current_page);
+        }
+        break;
+    case UI_BRIDGE_GESTURE_SWIPE_UP:
+        if (node->down && node->down->page_id) {
+            if (node->on_exit) {
+                bool allow = node->on_exit(node->down->page_id);
+                if (!allow) {
+                    ESP_LOGI(TAG, "Page %s blocked exit", current_page);
+                    return;
+                }
+            }
+            ui_bridge_switch_page(node->down->page_id);
+        } else {
+            ESP_LOGE(TAG, "Page %s has no down page", current_page);
+        }
+        break;
+    case UI_BRIDGE_GESTURE_SWIPE_DOWN:
+        if (node->up && node->up->page_id) {
+            if (node->on_exit) {
+                bool allow = node->on_exit(node->up->page_id);
+                if (!allow) {
+                    ESP_LOGI(TAG, "Page %s blocked exit", current_page);
+                    return;
+                }
+            }
+            ui_bridge_switch_page(node->up->page_id);
+        } else {
+            ESP_LOGE(TAG, "Page %s has no up page", current_page);
+        }
+        break;
+    default:
+        ESP_LOGE(TAG, "Invalid gesture type: %d", gesture_type);
+        break;
+    }
+}
+
 bool ui_bridge_register_page(const char *page_id,
                              page_create_fn_t create_fn,
                              bool in_cycle,
@@ -164,6 +242,57 @@ bool ui_bridge_register_page(const char *page_id,
     return true;
 }
 
+ui_bridge_page_node_t *ui_bridge_register_page2(const char *page_id,
+    page_create_fn_t create_fn,
+    const char *prev_id,
+    const char *next_id,
+    const char *up_id,
+    const char *down_id,
+    ui_bridge_page_on_exit_cb_t on_exit)
+{
+    if (!page_id || !create_fn) {
+        ESP_LOGE(TAG, "Page ID or create_fn cannot be NULL");
+        return nullptr;
+    }
+
+    // 新节点
+    ui_bridge_page_node_t *new_node = (ui_bridge_page_node_t*)malloc(sizeof(ui_bridge_page_node_t));
+    if (!new_node) {
+        ESP_LOGE(TAG, "Failed to allocate memory for page node");
+        return nullptr;
+    }
+    // 重要：清零，避免 next/prev/up/down 等字段野值导致崩溃
+    memset(new_node, 0, sizeof(*new_node));
+
+    new_node->page_id = page_id;
+    new_node->create_fn = create_fn;
+    new_node->on_exit = on_exit;
+
+    // 邻接关系：允许先注册后补链（找不到就先置空）
+    if (prev_id) {
+        auto itp = s_page_map.find(prev_id);
+        new_node->prev = (itp != s_page_map.end()) ? itp->second : nullptr;
+    }
+    if (next_id) {
+        auto itn = s_page_map.find(next_id);
+        new_node->next = (itn != s_page_map.end()) ? itn->second : nullptr;
+    }
+    if (up_id) {
+        auto itu = s_page_map.find(up_id);
+        new_node->up = (itu != s_page_map.end()) ? itu->second : nullptr;
+    }
+    if (down_id) {
+        auto itd = s_page_map.find(down_id);
+        new_node->down = (itd != s_page_map.end()) ? itd->second : nullptr;
+    }
+
+    // 写入 map
+    // s_page_map[page_id] = new_node;
+    
+    ESP_LOGD(TAG, "Registered page: %s", page_id);
+    return new_node;
+}
+
 void ui_bridge_switch_page(const char *page_id)
 {
     if (!page_id) return;
@@ -172,11 +301,11 @@ void ui_bridge_switch_page(const char *page_id)
     s_pre_page = s_current_page;
     s_current_page = page_id;
 
-    // 找到目标页面节点
-    ui_bridge_page_node_t *node = s_page_list;
-    while (node) {
-        if (strcmp(node->page_id, page_id) == 0) break;
-        node = node->next;
+    // 通过 map 查找目标页面节点（避免链表 next/prev 字段被当成邻接指针后失效）
+    ui_bridge_page_node_t *node = nullptr;
+    auto it = s_page_map.find(page_id);
+    if (it != s_page_map.end()) {
+        node = it->second;
     }
     if (!node || !node->create_fn) {
         ESP_LOGE(TAG, "Page not found: %s", page_id);

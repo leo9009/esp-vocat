@@ -10,7 +10,7 @@
 #include "csi_hms.h"
 #include "new_ui/ui.h"
 #include "../app_weather.h"
-#include "application.h"
+#include "ui_bridge.h"
 
 #define TAG "custom_ui"
 
@@ -66,20 +66,93 @@ static bool custom_ui_page_switch_callback(const char *pre_page, void *user_data
 void custom_ui_create(void)
 {
     /* Create and register pomodoro container */
-    ui_bridge_register_page("TIME_SCREEN", ui_Time_Screen_screen_init, true, NULL);
-    ui_bridge_register_page(PAGE_MUYU, alarm_muyu_create_with_parent, true, NULL);
-    ui_bridge_register_page("CSI_SCREEN", ui_csi_screen_screen_init, true, NULL);
-    ui_bridge_register_page("CSI_LINECHART", ui_csi_linechart_Screen_screen_init, false, NULL);
-    ui_bridge_register_page("ALARM_SCREEN", ui_alarm_screen_screen_init, true, NULL);
-    ui_bridge_register_page("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, false, NULL);
-    ui_bridge_register_page("POMODORO", ui_pomodoro_screen_screen_init, true, settings_page_on_exit);
-    ui_bridge_register_page("POMODORO_SCREEN1", ui_pomodoro_screen1_screen_init, true, settings_page_on_exit1);
-    ui_bridge_register_page("CUSTOM_SCREEN", ui_custom_screen_screen_init, true, NULL);
-    ui_bridge_register_page("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, true, NULL);
-    // ui_bridge_register_page("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, true, NULL);
-    // ui_bridge_register_page("ALARM_INFO", ui_alarm_info_screen_screen_init, true, NULL);
-    // ui_bridge_register_page("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, true, NULL);
-    // ui_bridge_register_page("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, true, NULL);
+    // ui_bridge_register_page("TIME_SCREEN", ui_Time_Screen_screen_init, true, NULL);
+    // ui_bridge_register_page(PAGE_MUYU, alarm_muyu_create_with_parent, true, NULL);
+    // ui_bridge_register_page("CSI_SCREEN", ui_csi_screen_screen_init, true, NULL);
+    // ui_bridge_register_page("CSI_LINECHART", ui_csi_linechart_Screen_screen_init, false, NULL);
+    // ui_bridge_register_page("ALARM_SCREEN", ui_alarm_screen_screen_init, true, NULL);
+    // ui_bridge_register_page("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, false, NULL);
+    // ui_bridge_register_page("POMODORO", ui_pomodoro_screen_screen_init, true, settings_page_on_exit);
+    // // ui_bridge_register_page("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, true, NULL);
+    // // ui_bridge_register_page("ALARM_INFO", ui_alarm_info_screen_screen_init, true, NULL);
+    // // ui_bridge_register_page("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, true, NULL);
+    // // ui_bridge_register_page("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, true, NULL);
+    // ui_bridge_register_page("CUSTOM_SCREEN", ui_custom_screen_screen_init, true, NULL);
+    // ui_bridge_register_page("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, true, NULL);
+
+    s_page_map["TIME_SCREEN"] = ui_bridge_register_page2("TIME_SCREEN", ui_Time_Screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map[PAGE_MUYU] = ui_bridge_register_page2(PAGE_MUYU, alarm_muyu_create_with_parent, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CSI_SCREEN"] = ui_bridge_register_page2("CSI_SCREEN", ui_csi_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CSI_LINECHART"] = ui_bridge_register_page2("CSI_LINECHART", ui_csi_linechart_Screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_SCREEN"] = ui_bridge_register_page2("ALARM_SCREEN", ui_alarm_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_SWITCH"] = ui_bridge_register_page2("ALARM_SWITCH", ui_alarm_switch_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["POMODORO"] = ui_bridge_register_page2("POMODORO", ui_pomodoro_screen_screen_init, NULL, NULL, NULL, NULL, settings_page_on_exit);
+    s_page_map["POMODORO_INFO"] = ui_bridge_register_page2("POMODORO_INFO", ui_pomodoro_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ALARM_INFO"] = ui_bridge_register_page2("ALARM_INFO", ui_alarm_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CULTIVATE_INFO"] = ui_bridge_register_page2("CULTIVATE_INFO", ui_cultivate_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["ECHOEAR_INFO"] = ui_bridge_register_page2("ECHOEAR_INFO", ui_echoear_info_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CUSTOM_SCREEN"] = ui_bridge_register_page2("CUSTOM_SCREEN", ui_custom_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["CULTIVATE_SCREEN"] = ui_bridge_register_page2("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, NULL, NULL, NULL, NULL, NULL);
+
+    s_page_map[UI_BRIDGE_PAGE_HOME]->prev = s_page_map["CULTIVATE_SCREEN"];
+    s_page_map[UI_BRIDGE_PAGE_HOME]->next = s_page_map["POMODORO"];
+    s_page_map[UI_BRIDGE_PAGE_HOME]->up = s_page_map["ECHOEAR_INFO"];
+    s_page_map[UI_BRIDGE_PAGE_HOME]->down = s_page_map["TIME_SCREEN"];
+
+    s_page_map["CULTIVATE_SCREEN"]->prev = s_page_map["CUSTOM_SCREEN"];
+    s_page_map["CULTIVATE_SCREEN"]->next = s_page_map[UI_BRIDGE_PAGE_HOME];
+    s_page_map["CULTIVATE_SCREEN"]->up = s_page_map["CULTIVATE_INFO"];
+    s_page_map["CULTIVATE_SCREEN"]->down = nullptr;
+
+    s_page_map["ECHOEAR_INFO"]->prev = nullptr;
+    s_page_map["ECHOEAR_INFO"]->next = nullptr;
+    s_page_map["ECHOEAR_INFO"]->up = nullptr;
+    s_page_map["ECHOEAR_INFO"]->down = s_page_map[UI_BRIDGE_PAGE_HOME];
+
+    s_page_map["POMODORO"]->prev = s_page_map[UI_BRIDGE_PAGE_HOME];   
+    s_page_map["POMODORO"]->next = s_page_map["ALARM_SCREEN"];
+    s_page_map["POMODORO"]->up = s_page_map["POMODORO_INFO"];
+    s_page_map["POMODORO"]->down = nullptr; // 放松页面，暂无
+
+    s_page_map["TIME_SCREEN"]->prev = nullptr;
+    s_page_map["TIME_SCREEN"]->next = nullptr;
+    s_page_map["TIME_SCREEN"]->up = s_page_map[UI_BRIDGE_PAGE_HOME];
+    s_page_map["TIME_SCREEN"]->down = s_page_map["CSI_SCREEN"];
+
+    s_page_map["CSI_SCREEN"]->prev = nullptr;
+    s_page_map["CSI_SCREEN"]->next = nullptr;
+    s_page_map["CSI_SCREEN"]->up = s_page_map["TIME_SCREEN"];
+    s_page_map["CSI_SCREEN"]->down = nullptr;
+
+    s_page_map["ALARM_SCREEN"]->prev = s_page_map["POMODORO"];
+    s_page_map["ALARM_SCREEN"]->next = nullptr;
+    s_page_map["ALARM_SCREEN"]->up = s_page_map["ALARM_INFO"];
+    s_page_map["ALARM_SCREEN"]->down = s_page_map["ALARM_SWITCH"];
+
+    s_page_map["ALARM_SWITCH"]->prev = nullptr;
+    s_page_map["ALARM_SWITCH"]->next = nullptr;
+    s_page_map["ALARM_SWITCH"]->up = s_page_map["ALARM_SCREEN"];
+    s_page_map["ALARM_SWITCH"]->down = nullptr;
+
+    s_page_map["ALARM_INFO"]->prev = nullptr;
+    s_page_map["ALARM_INFO"]->next = nullptr;
+    s_page_map["ALARM_INFO"]->up = nullptr;
+    s_page_map["ALARM_INFO"]->down = s_page_map["ALARM_SCREEN"];
+
+    s_page_map["POMODORO_INFO"]->prev = nullptr;
+    s_page_map["POMODORO_INFO"]->next = nullptr;
+    s_page_map["POMODORO_INFO"]->up = nullptr;
+    s_page_map["POMODORO_INFO"]->down = s_page_map["POMODORO"];
+
+    s_page_map["CULTIVATE_INFO"]->prev = nullptr;
+    s_page_map["CULTIVATE_INFO"]->next = nullptr;
+    s_page_map["CULTIVATE_INFO"]->up = nullptr;
+    s_page_map["CULTIVATE_INFO"]->down = s_page_map["CULTIVATE_SCREEN"];
+
+    s_page_map["CUSTOM_SCREEN"]->prev = nullptr;
+    s_page_map["CUSTOM_SCREEN"]->next = s_page_map["CULTIVATE_SCREEN"];
+    s_page_map["CUSTOM_SCREEN"]->up = nullptr;
+    s_page_map["CUSTOM_SCREEN"]->down = nullptr;
 
     ui_bridge_set_page_switch_callback(custom_ui_page_switch_callback, NULL);
 }

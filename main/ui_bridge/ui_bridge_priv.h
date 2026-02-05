@@ -46,6 +46,7 @@ typedef enum {
  * @param gesture_type The detected gesture type
  */
 void ui_bridge_handle_gesture_navigation(ui_bridge_gesture_type_t gesture_type);
+void ui_bridge_handle_gesture_navigation2(ui_bridge_gesture_type_t gesture_type, const char *current_page);
 
 #ifdef __cplusplus
 }
