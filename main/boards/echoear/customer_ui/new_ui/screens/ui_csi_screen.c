@@ -546,6 +546,10 @@ static lv_obj_t *create_active_arc(lv_obj_t *parent,
 void ui_build_active_arcs(lv_obj_t *parent,
                                   const active_segment_list_t *segments,time_t timestamp)
 {
+    if (!segments || segments->count == 0) {
+        ui_destroy_active_arcs();
+        return;
+    }
     g_active_arcs.count = 0;
 
     //ESP_LOGI("UI_CSI_PIE", "构建 active arcs，总段数: %d", segments->count);
