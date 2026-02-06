@@ -89,7 +89,7 @@ LV_IMG_DECLARE(ui_img_skip_icon_png);
 LV_IMG_DECLARE(ui_img_cat_sad_png);
 LV_IMG_DECLARE(ui_img_cat_sweeping_png);
 LV_IMG_DECLARE(ui_img_dialog_box_png);
-
+LV_IMG_DECLARE(ui_img_bell_png);
 // FONTS
 LV_FONT_DECLARE(ui_font_Sofia140);
 LV_FONT_DECLARE(ui_font_Sofia30);

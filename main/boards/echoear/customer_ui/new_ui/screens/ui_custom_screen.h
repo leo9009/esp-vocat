@@ -39,7 +39,7 @@ extern lv_obj_t * ui_custom_sub_img3;
 extern lv_obj_t * ui_custom_sub_cont4;
 extern lv_obj_t * ui_custom_sub_label4;
 extern lv_obj_t * ui_custom_sub_img4;
-
+extern lv_obj_t * ui_bell_icon;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus
