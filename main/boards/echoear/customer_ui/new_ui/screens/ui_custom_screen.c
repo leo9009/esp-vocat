@@ -34,6 +34,10 @@ lv_obj_t * ui_custom_sub_label4 = NULL;
 lv_obj_t * ui_custom_sub_img4 = NULL;
 lv_obj_t * ui_bell_icon = NULL;
 
+/*
+    custom_screen_state: 0: 初始状态 1: 尝试中 2: 自定义中
+    custom_button_index: 当前选中的按钮索引 -1: 没有选中
+*/
 int16_t custom_screen_state = 0;
 int16_t custom_button_index = -1;
 

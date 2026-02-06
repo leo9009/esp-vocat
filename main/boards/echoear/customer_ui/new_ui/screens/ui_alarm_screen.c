@@ -8,6 +8,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "../../file_loader.h"
+#include "screens_helpers/ui_alarm_screen_helper.h"
 
 #define DEFAULT_END_ANGLE 194
 #define DEFAULT_ALARM_TIME 360
@@ -494,6 +495,20 @@ static void alarm_screen_task(void *arg)
 {
     while (1) {
         esp_lv_adapter_lock(-1);
+        time_t now = time(NULL);
+        struct tm tm_now;
+        localtime_r(&now, &tm_now);
+        // 如果到了闹钟响铃时间
+        if (tm_now.tm_hour == wakeup_hour && tm_now.tm_min == wakeup_minute) {
+            // alarm_audio_play();
+            ESP_LOGI("ALARM", "Alarm time up");
+  
+        }
+        // 如果到了理论睡觉时间
+        if (tm_now.tm_hour == sleep_hour && tm_now.tm_min == sleep_minute) {
+            ESP_LOGI("ALARM", "Sleep time up");
+        }
+  
         //update_time_screen();
         esp_lv_adapter_unlock();
         ESP_LOGI("ALARM", "Time screen task updated");

@@ -175,6 +175,7 @@ void EchoEarTools::Initialize(EspS3Cat* board)
         return true;
     });
 
+    // 废弃的，没有用上
     mcp_server.AddTool("self.getweather", "返回今天的天气，包括气温和天气描述。参数：temp-今日的气温，返回四舍五入的整数，默认以摄氏度为单位，weather-今日的天气描述（英文），如sunny/cloudy，返回类型为字符串。",
     PropertyList({
         Property("temp", kPropertyTypeInteger, 22, -45, 60),

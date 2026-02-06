@@ -68,6 +68,7 @@ static void touch_btn_event_cb(void *button_handle, void *usr_data)
         if (press_down_count >= PRESS_DOWN_TRIGGER_COUNT) {
             ESP_LOGI(TAG, "Triple PRESS_DOWN detected!");
 
+            // 摸猫头的语音功能
             auto &app = Application::GetInstance();
             if (app.GetDeviceState() == kDeviceStateIdle) {
                 std::string wake_word = Lang::Strings::PETTING_YOUR_HEAD;
