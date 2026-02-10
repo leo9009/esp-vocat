@@ -161,7 +161,7 @@ static void alarm_notify_autoclose_cb(lv_timer_t *t)
     }
 }
 
-static void alarm_notify_timer_start(alarm_notify_type_t type)
+void alarm_notify_timer_start(alarm_notify_type_t type)
 {
     if (type < 0 || type >= ALARM_NOTIFY_COUNT) return;
 

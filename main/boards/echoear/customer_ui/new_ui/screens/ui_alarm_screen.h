@@ -50,7 +50,7 @@ typedef enum {
     ALARM_NOTIFY_WAKE  = 1,
     ALARM_NOTIFY_COUNT = 2,
 } alarm_notify_type_t;
-static void alarm_notify_timer_start(alarm_notify_type_t type);
+void alarm_notify_timer_start(alarm_notify_type_t type);
 void alarm_screen_task_stop(void);
 
 void update_sleep_time();

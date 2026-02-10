@@ -68,6 +68,13 @@ bool alarm_state_write(const alarm_state_t *state);
 
 bool alarm_state_read(alarm_state_t *state);
 
+uint8_t get_custom_setting_learn_flag(void);
+
+void set_custom_setting_learn_flag(uint8_t flag);
+
+void set_custom_setting_button_index(int16_t index);
+
+int16_t get_custom_setting_button_index(void);
 
 #ifdef __cplusplus
 }

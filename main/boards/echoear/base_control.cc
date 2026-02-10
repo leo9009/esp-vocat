@@ -11,6 +11,7 @@
 #include <esp_timer.h>
 #include "custom_ui.h"
 #include "customer_ui/new_ui/ui.h"
+#include "../../file_loader.h"
 
 #define TAG "BaseControl"
 
@@ -82,6 +83,7 @@ void BaseControl::Initialize()
     last_heartbeat_time_ = 0;
 }
 
+// 
 void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
 {
     Display* display = board_->GetDisplay();
@@ -110,48 +112,28 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
             switch (event) {
             case ECHO_BASE_CMD_RECV_SWITCH_SLIDE_DOWN:
                 ESP_LOGI(TAG, "Slide switch down:%s", current_page);
-                if(strcmp(current_page, PAGE_POMODORO) == 0) {
-                    alarm_resume_pomodoro();
-                }else if(strcmp(current_page, PAGE_SLEEP) == 0) {
-                    alarm_toggle_sleep_duration_display();
-                } else if(strcmp(current_page, PAGE_TIME_UP) == 0) {
-                    alarm_time_up_snooze();
-                }else if(strcmp(current_page, "DUMMY") == 0) {
-                    app.ToggleChatState();
-                }
                 break;
             case ECHO_BASE_CMD_RECV_SWITCH_SLIDE_UP:
                 ESP_LOGI(TAG, "Slide switch up:%s", current_page);
-                if(strcmp(current_page, PAGE_POMODORO) == 0) {
-                    alarm_pause_pomodoro();
-                } else if(strcmp(current_page, PAGE_SLEEP) == 0) {
-                    alarm_toggle_sleep_duration_display();
-                } else if(strcmp(current_page, PAGE_TIME_UP) == 0) {
-                    alarm_time_up_snooze();
-                } else if(strcmp(current_page, "DUMMY") == 0) {
-                    app.ToggleChatState();
-                }
                 break;
             case ECHO_BASE_CMD_RECV_SWITCH_SINGLE_CLICK:
                 ESP_LOGI(TAG, "Single click");
-                if (strcmp(current_page, PAGE_MUYU) == 0) {
-                    lvgl_muyu_click();
-                    break;
-                }
                 if(strcmp(current_page, "CUSTOM_SCREEN") == 0) {
+                    // 已经在当前页面了，那么意味着页面已经初始化，对lvgl的操作只要加锁，操作控件是安全的
                     int16_t state = get_custom_screen_state();
-                    if (state == 0 || state == 1)
+                    if (state == 0)
                     {
-                        update_containers(state + 1);
-                        if (state == 0)
-                        {
-                            auto& app = Application::GetInstance();
-                            app.PlaySound(Lang::Sounds::OGG_SUCCESS);
-                        }
+                        update_containers(1);
+                        auto& app = Application::GetInstance();
+                        app.PlaySound(Lang::Sounds::OGG_SUCCESS);
                     }
-                    if (state == 2)
+                    else if (state == 1)
                     {
-                        int16_t index = get_custom_button_index();
+                        update_containers(2);
+                    }
+                    else if (state == 2)
+                    {
+                        int16_t index = get_custom_setting_button_index();
                         switch (index)
                         {
                         case 0:
@@ -171,10 +153,15 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
                         }
                     }
                 } else {
-                    int16_t state = get_custom_screen_state();
-                    if (state == 2)
+                    // 如果不在custom界面，那么意味着需要走切换页面的功能
+                    // int16_t state = get_custom_screen_state();
+                    // ESP_LOGI(TAG, "custom_screen_state: %d", state);
+                    uint8_t learn_flag = get_custom_setting_learn_flag();
+                    ESP_LOGI(TAG, "learn_flag: %d", learn_flag);
+                    if (learn_flag == 1)
                     {
-                        int16_t index = get_custom_button_index();
+                        int16_t index = get_custom_setting_button_index();
+                        ESP_LOGI(TAG, "index from nvs: %d", index);
                         switch (index)
                         {
                         case 0:

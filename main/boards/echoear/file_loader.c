@@ -11,6 +11,8 @@
 #include "esp_system.h"
 #include "esp_littlefs.h"
 #include "esp_vfs_fat.h"
+#include "nvs_flash.h"
+#include "nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "csi_hms.h"
@@ -1187,4 +1189,154 @@ void csi_init(void)
              CONFIG_ESP_CSI_HMS_CONFIRM_COUNT,
              CONFIG_ESP_CSI_HMS_ACTIVE_FILTER_MS,
              cfg.predict_move_sensitivity);
+}
+
+
+#define CUSTOM_SETTING_NAMESPACE "custom_setting"
+#define CUSTOM_SETTING_LEARN_FLAG_KEY "learn_flag"
+#define CUSTOM_SETTING_FIRMWARE_VERSION_KEY "fw_version"
+#define CUSTOM_SETTING_BUTTON_INDEX_KEY "button_index"
+// 使用编译日期和时间作为固件版本标识
+#define FIRMWARE_VERSION_STRING __DATE__ " " __TIME__
+
+uint8_t get_custom_setting_learn_flag(void)
+{
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+    char stored_version[64] = {0};
+    char current_version[64];
+
+    // 把宏定义里面的内容安全的复制到current_version中
+    snprintf(current_version, sizeof(current_version), "%s", FIRMWARE_VERSION_STRING);
+    ESP_LOGI(TAG, "当前固件版本: %s", current_version);
+
+    // 打开NVS命名空间
+    err = nvs_open(CUSTOM_SETTING_NAMESPACE, NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "无法打开NVS命名空间, 返回0");
+        return 0;
+    }
+
+    // 读取存储的固件版本
+    size_t required_size = sizeof(stored_version);
+    err = nvs_get_str(nvs_handle, CUSTOM_SETTING_FIRMWARE_VERSION_KEY, stored_version, &required_size);
+    ESP_LOGI(TAG, "存储的固件版本: %s", stored_version);
+
+    // 如果版本不匹配或不存在，说明是新固件
+    if (err != ESP_OK || strcmp(stored_version, current_version) != 0) {
+        ESP_LOGI(TAG, "检测到新固件版本, 学习标志将重置为0");
+        err = nvs_set_str(nvs_handle, CUSTOM_SETTING_FIRMWARE_VERSION_KEY, current_version);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "保存固件版本失败: %s", esp_err_to_name(err));
+        }
+        // 提交更改
+        err = nvs_commit(nvs_handle);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "提交NVS更改失败: %s", esp_err_to_name(err));
+        }
+
+        err = nvs_set_u8(nvs_handle, CUSTOM_SETTING_LEARN_FLAG_KEY, 0);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "保存学习标志失败: %s", esp_err_to_name(err));
+        }
+        err = nvs_commit(nvs_handle);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "提交NVS更改失败: %s", esp_err_to_name(err));
+        }
+
+        err = nvs_set_i16(nvs_handle, CUSTOM_SETTING_BUTTON_INDEX_KEY, -1);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "保存按钮索引失败: %s", esp_err_to_name(err));
+        }
+        err = nvs_commit(nvs_handle);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "提交NVS更改失败: %s", esp_err_to_name(err));
+        }
+
+        nvs_close(nvs_handle);
+        return 0;
+    }
+    
+    // 如果版本一致，说明固件未更新，读取学习标志
+    uint8_t learn_flag = 0;
+    err = nvs_get_u8(nvs_handle, CUSTOM_SETTING_LEARN_FLAG_KEY, &learn_flag);
+
+    nvs_close(nvs_handle);
+    return learn_flag;
+}
+
+void set_custom_setting_learn_flag(uint8_t flag)
+{
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+    
+    // 打开NVS命名空间
+    err = nvs_open(CUSTOM_SETTING_NAMESPACE, NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "无法打开NVS命名空间");
+        return;
+    }
+
+    err = nvs_set_u8(nvs_handle, CUSTOM_SETTING_LEARN_FLAG_KEY, flag);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "保存学习标志失败: %s", esp_err_to_name(err));
+    }
+
+    // 提交更改
+    err = nvs_commit(nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "提交NVS更改失败: %s", esp_err_to_name(err));
+    }
+
+    nvs_close(nvs_handle);
+}
+
+void set_custom_setting_button_index(int16_t index)
+{
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+    
+    // 打开NVS命名空间
+    err = nvs_open(CUSTOM_SETTING_NAMESPACE, NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "无法打开NVS命名空间");
+        return;
+    }
+
+    err = nvs_set_i16(nvs_handle, CUSTOM_SETTING_BUTTON_INDEX_KEY, index);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "保存按钮索引失败: %s", esp_err_to_name(err));
+    }
+
+    // 提交更改
+    err = nvs_commit(nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "提交NVS更改失败: %s", esp_err_to_name(err));
+    }
+
+    ESP_LOGI(TAG, "按钮索引保存完成: %d", index);
+    nvs_close(nvs_handle);
+}
+
+int16_t get_custom_setting_button_index(void)
+{
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+    
+    // 打开NVS命名空间
+    err = nvs_open(CUSTOM_SETTING_NAMESPACE, NVS_READONLY, &nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "无法打开NVS命名空间");
+        return -1;
+    }
+
+    int16_t index = 0;
+    err = nvs_get_i16(nvs_handle, CUSTOM_SETTING_BUTTON_INDEX_KEY, &index);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "读取按钮索引失败: %s", esp_err_to_name(err));
+        return -1;
+    }
+
+    nvs_close(nvs_handle);
+    return index;
 }

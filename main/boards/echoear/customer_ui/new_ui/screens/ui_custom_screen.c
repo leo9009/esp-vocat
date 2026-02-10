@@ -5,6 +5,7 @@
 
 #include "../ui.h"
 #include "esp_log.h"
+#include "../../file_loader.h"
 
 lv_obj_t * ui_custom_screen = NULL;
 lv_obj_t * ui_custom_title_label = NULL;
@@ -64,6 +65,7 @@ static void highlight_button(btn_id_t id)
     lv_obj_set_style_bg_opa(ui_custom_sub_cont2, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_custom_sub_cont3, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_custom_sub_cont4, 80, LV_PART_MAIN | LV_STATE_DEFAULT);
+    // 如果id为-1，则不进行选中任何一个
     switch(id) {
         case BTN_ID_1:
             lv_obj_set_style_bg_opa(ui_custom_sub_cont1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -86,6 +88,8 @@ static void ui_event_choose_btn(lv_event_t * e)
     ESP_LOGI("BTN", "Button %d pressed", id);
     highlight_button(id);
     custom_button_index = id;
+    // 需要写入到NVS中
+    set_custom_setting_button_index(id);
 }
 // build funtions
 
@@ -174,9 +178,10 @@ lv_obj_t * ui_custom_screen_screen_init(lv_obj_t * parent)
     lv_obj_set_width(ui_custom_cont_label3, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_custom_cont_label3, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_custom_cont_label3, 2);
-    lv_obj_set_y(ui_custom_cont_label3, -50);
+    lv_obj_set_y(ui_custom_cont_label3, -62);
     lv_obj_set_align(ui_custom_cont_label3, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_custom_cont_label3, "恭喜你学会了，接下来我们可以自定义啦！");
+    lv_label_set_text(ui_custom_cont_label3,
+                      "恭喜你学会了，接下来我们可以自定义啦！\n再拨动一次进入自定义快捷键设置！");
     lv_obj_set_style_text_color(ui_custom_cont_label3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_custom_cont_label3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_custom_cont_label3, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -382,6 +387,7 @@ lv_obj_t * ui_custom_screen_screen_init(lv_obj_t * parent)
     lv_obj_add_event_cb(ui_custom_sub_cont4, ui_event_choose_btn, LV_EVENT_CLICKED, (void *)BTN_ID_4);
 
     update_containers(custom_screen_state);
+    custom_button_index = get_custom_setting_button_index();
     highlight_button(custom_button_index);
     
     return ui_custom_screen;
@@ -459,6 +465,7 @@ static void choose_hide_containers(bool hidden1, bool hidden2, bool hidden3, boo
 
 void update_containers(int16_t state)
 {
+    esp_lv_adapter_lock(-1);
     switch (state)
     {
         case 0:
@@ -471,6 +478,14 @@ void update_containers(int16_t state)
             choose_hide_containers(true, true, true, false);
             break;
     }
+    esp_lv_adapter_unlock();
+
+    // 仅在 state 为2时，设置学习标志为1，防止第一次进到了页面，但是没有第二次拨动铃铛
+    if (state == 2){
+        set_custom_setting_learn_flag(1);
+        ESP_LOGI("CUSTOM_SCREEN", "学习标志设置为1");
+    }
+
     custom_screen_state = state;
 }
 
@@ -482,4 +497,8 @@ int16_t get_custom_screen_state(void)
 int16_t get_custom_button_index(void)
 {
     return custom_button_index;
+}
+
+void set_custom_button_index(int16_t index) {
+    custom_button_index = index;
 }

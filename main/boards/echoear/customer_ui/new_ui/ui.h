@@ -110,6 +110,7 @@ void ui_destroy(void);
 void update_containers(int16_t state);
 int16_t get_custom_screen_state(void);
 int16_t get_custom_button_index(void);
+void set_custom_button_index(int16_t index);
 
 #ifdef __cplusplus
 } /*extern "C"*/

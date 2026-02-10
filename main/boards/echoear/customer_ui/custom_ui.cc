@@ -13,6 +13,8 @@
 #include "ui_bridge.h"
 #include "new_ui/screens_helpers/ui_csi_screen_helper.hpp"
 #include "new_ui/screens_helpers/ui_csi_linechart_Screen_helper.hpp"
+#include "new_ui/screens/ui_custom_screen.h"
+#include "file_loader.h"
 
 #define TAG "custom_ui"
 
@@ -34,8 +36,8 @@ static bool custom_ui_page_switch_callback(const char *pre_page, void *user_data
             (current_page == NULL || strcmp(current_page, "TIME_SCREEN") != 0)) {
         time_screen_task_stop();
     }
-    if (current_page != NULL && strcmp(current_page, "CSI_SCREEN") == 0 &&
-            (pre_page == NULL || strcmp(pre_page, "CSI_SCREEN") != 0)) {
+    // 删掉对pre_page的判断，防止从本页面切到本页面，但是数据没有刷新的情况
+    if (current_page != NULL && strcmp(current_page, "CSI_SCREEN") == 0) {
         update_hms_chart(0);
     }
     if (current_page != NULL && strcmp(current_page, "ALARM_SCREEN") == 0 &&
@@ -64,6 +66,21 @@ static bool custom_ui_page_switch_callback(const char *pre_page, void *user_data
     }
     if (pre_page != nullptr && strcmp(pre_page, "ALARM_SCREEN") == 0){
         alarm_screen_task_stop();
+    }
+    if (current_page != NULL && strcmp(current_page, "CUSTOM_SCREEN") == 0 &&
+            (pre_page == NULL || strcmp(pre_page, "CUSTOM_SCREEN") != 0)) {
+        uint8_t learn_flag = get_custom_setting_learn_flag();
+        if (learn_flag == 0) {
+            update_containers(0);
+            ESP_LOGI(TAG, "学习标志为0, 设置custom_screen_state为0");
+        } else {
+            update_containers(2);
+            ESP_LOGI(TAG, "学习标志为1,设置custom_screen_state为2");
+        }
+        uint16_t button_index = get_custom_setting_button_index();
+        if (button_index != -1) {
+            set_custom_button_index(button_index);
+        }
     }
     return false;  /* Use default switch */
 }
