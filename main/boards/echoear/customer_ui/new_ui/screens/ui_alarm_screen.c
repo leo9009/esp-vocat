@@ -7,6 +7,9 @@
 #include "esp_log.h"
 #include <math.h>
 #include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <time.h>
 #include "../../file_loader.h"
 #include "screens_helpers/ui_alarm_screen_helper.h"
 
@@ -28,6 +31,10 @@
 #define ALARM_DEG_PER_MIN \
     ((float)ALARM_TOTAL_ANGLE / ALARM_TIME_RANGE_MIN)
 
+lv_obj_t * uic_Image23;
+lv_obj_t * uic_alarm_up_time2;
+lv_obj_t * uic_Image133;
+lv_obj_t * uic_alarm_sleep_time;
 lv_obj_t * ui_alarm_screen = NULL;
 lv_obj_t * ui_alarm_bg_img = NULL;
 lv_obj_t * ui_main_alarm_label = NULL;
@@ -40,6 +47,20 @@ lv_obj_t * ui_alarm_indicator = NULL;
 lv_obj_t * ui_alarm_indicator_label = NULL;
 lv_obj_t * ui_Hour_Roller = NULL;
 lv_obj_t * ui_Min_Roller = NULL;
+lv_obj_t * ui_alarm_sleep_time = NULL;
+lv_obj_t * ui_exit_panel_label3 = NULL;
+lv_obj_t * ui_exit_button7 = NULL;
+lv_obj_t * ui_exit_button_label7 = NULL;
+lv_obj_t * ui_exit_button5 = NULL;
+lv_obj_t * ui_exit_button_label5 = NULL;
+lv_obj_t * ui_Image133 = NULL;
+lv_obj_t * ui_alarm_up_time2 = NULL;
+lv_obj_t * ui_Image23 = NULL;
+lv_obj_t * ui_exit_panel_label4 = NULL;
+lv_obj_t * ui_exit_button8 = NULL;
+lv_obj_t * ui_exit_button_label8 = NULL;
+lv_obj_t * ui_exit_button9 = NULL;
+lv_obj_t * ui_exit_button_label9 = NULL;
 
 static int32_t alarm_end_angle;
 static int32_t alarm_last_drag_angle;
@@ -51,6 +72,146 @@ static int16_t sleep_hour = 0;
 static int16_t sleep_minute = 0;
 
 static TaskHandle_t alarm_screen_task_handle = NULL;
+
+static const int32_t s_notify_reminder_time = 60 * 1000;
+static const int32_t s_notify_autoclose_time = 60 * 1000;
+
+static lv_timer_t *s_notify_autoclose_timer = NULL;
+static lv_timer_t *s_notify_reminder_timer = NULL;
+static bool s_is_notifying_sleep = false;
+static bool s_is_notifying_wake = false;
+
+// 睡觉提醒日期和起床提醒日期
+static int s_last_notify_sleep_year = -1;
+static int s_last_notify_sleep_month = -1;
+static int s_last_notify_sleep_day = -1;
+static int s_last_notify_wakeup_year = -1;
+static int s_last_notify_wakeup_month = -1;
+static int s_last_notify_wakeup_day = -1;
+
+
+static void alarm_notify_close(alarm_notify_type_t type)
+{
+    if (type < 0 || type >= ALARM_NOTIFY_COUNT) return;
+
+    if (s_notify_autoclose_timer) {
+        lv_timer_del(s_notify_autoclose_timer);
+        s_notify_autoclose_timer = NULL;
+    }
+
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+
+    if (type == ALARM_NOTIFY_SLEEP) {
+        s_is_notifying_sleep = false;
+        lv_obj_add_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
+    } else if (type == ALARM_NOTIFY_WAKE) {
+        s_is_notifying_wake = false;
+        lv_obj_add_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
+    }
+    lv_obj_remove_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void alarm_notify_sleep_know_button_cb(lv_event_t *e)
+{
+    alarm_notify_close(ALARM_NOTIFY_SLEEP);
+
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+}
+
+static void alarm_notify_sleep_reminder_cb(lv_timer_t *t)
+{
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+    lv_obj_remove_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
+    alarm_notify_timer_start(ALARM_NOTIFY_SLEEP);
+}
+
+static void alarm_notify_wakeup_reminder_cb(lv_timer_t *t)
+{
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+    lv_obj_remove_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
+    alarm_notify_timer_start(ALARM_NOTIFY_WAKE);
+}
+
+static void alarm_notify_autoclose_cb(lv_timer_t *t)
+{
+    alarm_notify_type_t type = (alarm_notify_type_t)(uintptr_t)lv_timer_get_user_data(t);
+    alarm_notify_close(type);
+
+    // 再次提醒
+    if (type == ALARM_NOTIFY_SLEEP) {
+        s_notify_reminder_timer = lv_timer_create(alarm_notify_sleep_reminder_cb, s_notify_reminder_time, NULL);
+    } else if (type == ALARM_NOTIFY_WAKE) {
+        s_notify_reminder_timer = lv_timer_create(alarm_notify_wakeup_reminder_cb, s_notify_reminder_time, NULL);
+    }
+}
+
+static void alarm_notify_timer_start(alarm_notify_type_t type)
+{
+    if (type < 0 || type >= ALARM_NOTIFY_COUNT) return;
+
+    // 3 分钟自动关闭，(void *)(uintptr_t)type 把指本身编码进指针，不依赖内存地址，不存在生命周期问题
+    s_notify_autoclose_timer = lv_timer_create(alarm_notify_autoclose_cb, s_notify_autoclose_time, (void *)(uintptr_t)type);
+}
+
+static void alarm_notify_sleep_remind_button_cb(lv_event_t *e)
+{
+    alarm_notify_close(ALARM_NOTIFY_SLEEP);
+    s_notify_reminder_timer = lv_timer_create(alarm_notify_sleep_reminder_cb, s_notify_reminder_time, NULL);
+}
+
+static void alarm_notify_wakeup_know_button_cb(lv_event_t *e)
+{
+    alarm_notify_close(ALARM_NOTIFY_WAKE);
+
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+}
+
+static void alarm_notify_wakeup_remind_button_cb(lv_event_t *e)
+{
+    alarm_notify_close(ALARM_NOTIFY_WAKE);
+    s_notify_reminder_timer = lv_timer_create(alarm_notify_wakeup_reminder_cb, s_notify_reminder_time, NULL);
+}
+
+static void alarm_notify_on_config_updated(void)
+{
+    // 如果用户重新设置了闹钟（起床或睡眠长度变化），允许重新通知
+
+    alarm_notify_close(ALARM_NOTIFY_WAKE);
+    s_is_notifying_wake = false;
+
+    alarm_notify_close(ALARM_NOTIFY_SLEEP);
+    s_is_notifying_sleep = false;
+
+    s_last_notify_wakeup_year = -1;
+    s_last_notify_wakeup_month = -1;
+    s_last_notify_wakeup_day = -1;
+    s_last_notify_sleep_year = -1;
+    s_last_notify_sleep_month = -1;
+    s_last_notify_sleep_day = -1;
+
+    // 清空定时器
+    s_notify_reminder_timer = NULL;
+    s_notify_autoclose_timer = NULL;
+}
 
 void update_sleep_time()
 {
@@ -70,6 +231,9 @@ void update_sleep_time()
     g_alarm_state.alarm_stored_time = alarm_stored_time;
     ESP_LOGI("AlarmScreen", "wakeup_hour = %d, wakeup_minute = %d, alarm_stored_time = %d", g_alarm_state.wakeup_hour, g_alarm_state.wakeup_minute, g_alarm_state.alarm_stored_time);
     alarm_state_write(&g_alarm_state);   // 第一次运行生成文件
+
+    // 用户更新了闹钟配置：清空已弹出记录，允许重新通知
+    alarm_notify_on_config_updated();
 }
 // 回调函数
 static void ui_Hour_Roller_event_cb(lv_event_t *e)
@@ -460,6 +624,170 @@ lv_obj_t * ui_alarm_screen_screen_init(lv_obj_t *parent)
     lv_obj_add_event_cb(ui_Min_Roller, ui_Min_Roller_event_cb, LV_EVENT_VALUE_CHANGED, NULL);
     lv_obj_add_event_cb(ui_csi_cat_icon2, ui_event_cat_icon2, LV_EVENT_CLICKED, NULL);
 
+    ui_alarm_sleep_time = lv_obj_create(ui_alarm_screen);
+    lv_obj_set_width(ui_alarm_sleep_time, 278);
+    lv_obj_set_height(ui_alarm_sleep_time, 169);
+    lv_obj_set_x(ui_alarm_sleep_time, 0);
+    lv_obj_set_y(ui_alarm_sleep_time, -1);
+    lv_obj_set_align(ui_alarm_sleep_time, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);     /// Flags
+    lv_obj_remove_flag(ui_alarm_sleep_time, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_alarm_sleep_time, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_alarm_sleep_time, lv_color_hex(0xF6C333), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_alarm_sleep_time, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_panel_label3 = lv_label_create(ui_alarm_sleep_time);
+    lv_obj_set_width(ui_exit_panel_label3, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_panel_label3, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_exit_panel_label3, -52);
+    lv_obj_set_y(ui_exit_panel_label3, -25);
+    lv_obj_set_align(ui_exit_panel_label3, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_panel_label3, "睡觉时间到了哦");
+    lv_obj_set_style_text_font(ui_exit_panel_label3, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button7 = lv_button_create(ui_alarm_sleep_time);
+    lv_obj_set_width(ui_exit_button7, 99);
+    lv_obj_set_height(ui_exit_button7, 45);
+    lv_obj_set_x(ui_exit_button7, -63);
+    lv_obj_set_y(ui_exit_button7, 42);
+    lv_obj_set_align(ui_exit_button7, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_exit_button7, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_exit_button7, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_exit_button7, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_exit_button7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_exit_button7, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_exit_button7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_exit_button7, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_exit_button7, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button_label7 = lv_label_create(ui_exit_button7);
+    lv_obj_set_width(ui_exit_button_label7, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_button_label7, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_exit_button_label7, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_button_label7, "知道啦");
+    lv_obj_set_style_text_color(ui_exit_button_label7, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_exit_button_label7, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_exit_button_label7, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button5 = lv_button_create(ui_alarm_sleep_time);
+    lv_obj_set_width(ui_exit_button5, 99);
+    lv_obj_set_height(ui_exit_button5, 45);
+    lv_obj_set_x(ui_exit_button5, 63);
+    lv_obj_set_y(ui_exit_button5, 42);
+    lv_obj_set_align(ui_exit_button5, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_exit_button5, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_exit_button5, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_exit_button5, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_exit_button5, lv_color_hex(0x4495FB), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_exit_button5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_exit_button5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_exit_button5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button_label5 = lv_label_create(ui_exit_button5);
+    lv_obj_set_width(ui_exit_button_label5, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_button_label5, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_exit_button_label5, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_button_label5, "再提醒我");
+    lv_obj_set_style_text_color(ui_exit_button_label5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_exit_button_label5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_exit_button_label5, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Image133 = lv_image_create(ui_alarm_sleep_time);
+    lv_image_set_src(ui_Image133, &ui_img_cat_sleep_2_png);
+    lv_obj_set_width(ui_Image133, LV_SIZE_CONTENT);   /// 110
+    lv_obj_set_height(ui_Image133, LV_SIZE_CONTENT);    /// 110
+    lv_obj_set_x(ui_Image133, 80);
+    lv_obj_set_y(ui_Image133, -25);
+    lv_obj_set_align(ui_Image133, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Image133, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_Image133, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_alarm_up_time2 = lv_obj_create(ui_alarm_screen);
+    lv_obj_set_width(ui_alarm_up_time2, 278);
+    lv_obj_set_height(ui_alarm_up_time2, 169);
+    lv_obj_set_align(ui_alarm_up_time2, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);     /// Flags
+    lv_obj_remove_flag(ui_alarm_up_time2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_alarm_up_time2, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_alarm_up_time2, lv_color_hex(0xF6C333), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_alarm_up_time2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Image23 = lv_image_create(ui_alarm_up_time2);
+    lv_image_set_src(ui_Image23, &ui_img_cat_day_png);
+    lv_obj_set_width(ui_Image23, LV_SIZE_CONTENT);   /// 107
+    lv_obj_set_height(ui_Image23, LV_SIZE_CONTENT);    /// 107
+    lv_obj_set_x(ui_Image23, 82);
+    lv_obj_set_y(ui_Image23, -28);
+    lv_obj_set_align(ui_Image23, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Image23, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_Image23, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_exit_panel_label4 = lv_label_create(ui_alarm_up_time2);
+    lv_obj_set_width(ui_exit_panel_label4, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_panel_label4, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_exit_panel_label4, -52);
+    lv_obj_set_y(ui_exit_panel_label4, -25);
+    lv_obj_set_align(ui_exit_panel_label4, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_panel_label4, "起床时间到了哦");
+    lv_obj_set_style_text_font(ui_exit_panel_label4, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button8 = lv_button_create(ui_alarm_up_time2);
+    lv_obj_set_width(ui_exit_button8, 99);
+    lv_obj_set_height(ui_exit_button8, 45);
+    lv_obj_set_x(ui_exit_button8, -63);
+    lv_obj_set_y(ui_exit_button8, 42);
+    lv_obj_set_align(ui_exit_button8, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_exit_button8, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_exit_button8, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_exit_button8, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_exit_button8, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_exit_button8, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_exit_button8, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_exit_button8, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_exit_button8, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button_label8 = lv_label_create(ui_exit_button8);
+    lv_obj_set_width(ui_exit_button_label8, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_button_label8, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_exit_button_label8, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_button_label8, "知道啦");
+    lv_obj_set_style_text_color(ui_exit_button_label8, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_exit_button_label8, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_exit_button_label8, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button9 = lv_button_create(ui_alarm_up_time2);
+    lv_obj_set_width(ui_exit_button9, 99);
+    lv_obj_set_height(ui_exit_button9, 45);
+    lv_obj_set_x(ui_exit_button9, 63);
+    lv_obj_set_y(ui_exit_button9, 42);
+    lv_obj_set_align(ui_exit_button9, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_exit_button9, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_exit_button9, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_exit_button9, 20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_exit_button9, lv_color_hex(0x4495FB), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_exit_button9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_exit_button9, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_exit_button9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_exit_button_label9 = lv_label_create(ui_exit_button9);
+    lv_obj_set_width(ui_exit_button_label9, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_exit_button_label9, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_exit_button_label9, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_exit_button_label9, "再提醒我");
+    lv_obj_set_style_text_color(ui_exit_button_label9, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_exit_button_label9, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_exit_button_label9, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    uic_alarm_sleep_time = ui_alarm_sleep_time;
+    uic_Image133 = ui_Image133;
+    uic_alarm_up_time2 = ui_alarm_up_time2;
+    uic_Image23 = ui_Image23;
+
+    lv_obj_add_event_cb(ui_exit_button7, alarm_notify_sleep_know_button_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(ui_exit_button5, alarm_notify_sleep_remind_button_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(ui_exit_button8, alarm_notify_wakeup_know_button_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(ui_exit_button9, alarm_notify_wakeup_remind_button_cb, LV_EVENT_CLICKED, NULL);
+
     alarm_end_angle = DEFAULT_END_ANGLE;
     alarm_last_drag_angle = alarm_end_angle;
     return ui_alarm_screen;
@@ -481,6 +809,26 @@ void ui_alarm_screen_screen_destroy(void)
     ui_alarm_arc = NULL;
     ui_alarm_indicator = NULL;
     ui_alarm_indicator_label = NULL;
+    ui_Hour_Roller = NULL;
+    ui_Min_Roller = NULL;
+    uic_alarm_sleep_time = NULL;
+    ui_alarm_sleep_time = NULL;
+    ui_exit_panel_label3 = NULL;
+    ui_exit_button7 = NULL;
+    ui_exit_button_label7 = NULL;
+    ui_exit_button5 = NULL;
+    ui_exit_button_label5 = NULL;
+    uic_Image133 = NULL;
+    ui_Image133 = NULL;
+    uic_alarm_up_time2 = NULL;
+    ui_alarm_up_time2 = NULL;
+    uic_Image23 = NULL;
+    ui_Image23 = NULL;
+    ui_exit_panel_label4 = NULL;
+    ui_exit_button8 = NULL;
+    ui_exit_button_label8 = NULL;
+    ui_exit_button9 = NULL;
+    ui_exit_button_label9 = NULL;
 
 }
 
@@ -491,25 +839,151 @@ static void alarm_state_set_default(alarm_state_t *state)
     state->alarm_stored_time = 1800;
 }
 
+static void alarm_cfg_set_default(alarm_cfg_t *cfg)
+{
+    bool weekday[7] = {1, 1, 1, 1, 1, 0, 0};
+    memcpy(cfg->en_weekday, weekday, sizeof(weekday));
+
+    cfg->setting_1 = true;
+    cfg->setting_2 = false;
+}
+
+/**
+ * @brief 判断当前是否需要提醒睡觉（基于星期几和跨天情况）
+ * 
+ * @param wakeup_hour 闹钟响铃的小时 (0-23)
+ * @param wakeup_minute 闹钟响铃的分钟 (0-59)
+ * @param sleep_hour 提醒睡觉的小时 (0-23)
+ * @param sleep_minute 提醒睡觉的分钟 (0-59)
+ * @param en_weekday 数组指针，7个bool值，表示周一到周日是否需要响铃 (0=周一, 6=周日)
+ * @param current_wday 当前星期几 (0=周一, 6=周日)
+ * @return true 需要提醒睡觉
+ * @return false 不需要提醒睡觉
+ * 
+ * 逻辑说明：
+ * 1. 如果"明天"需要响铃，那么"今天"应该提醒睡觉（处理跨天情况）
+ *    例如：周一需要响铃，那么周日的提醒睡觉时间应该触发
+ * 2. 如果"今天"需要响铃，也应该提醒睡觉
+ *    如果跨天（提醒睡觉时间 > 响铃时间），直接返回true
+ *    如果不跨天，需要确保提醒睡觉时间 < 响铃时间
+ * 
+ * 注意：调用此函数前需要先确认当前时间已经到达提醒睡觉时间
+ */
+static bool should_remind_sleep(int wakeup_hour, int wakeup_minute,
+                                int sleep_hour, int sleep_minute,
+                                const bool *en_weekday,
+                                int current_wday)
+{
+    if (!en_weekday) {
+        return false;
+    }
+
+    // 计算明天的星期几 (0=周一, 6=周日)
+    int tomorrow_wday = (current_wday + 1) % 7;
+    
+    // 计算提醒睡觉时间和响铃时间（分钟数）
+    int sleep_time_minutes = sleep_hour * 60 + sleep_minute;
+    int wakeup_time_minutes = wakeup_hour * 60 + wakeup_minute;
+    
+    // 判断是否跨天：如果提醒睡觉时间 > 响铃时间，说明跨天了
+    // 例如：提醒睡觉时间是23:00，响铃时间是7:00
+    bool is_cross_day = (sleep_time_minutes > wakeup_time_minutes);
+
+    // 场景1: 如果"明天"需要响铃，那么"今天"应该提醒睡觉（处理跨天情况）
+    // 例如：周一需要响铃，那么周日的提醒睡觉时间应该触发
+    if (en_weekday[tomorrow_wday]) {
+        return true;
+    }
+
+    // 场景2: 如果"今天"需要响铃
+    if (en_weekday[current_wday]) {
+        if (is_cross_day) {
+            // 跨天情况：提醒睡觉时间在今天，响铃时间在明天
+            return true;
+        } else {
+            // 不跨天情况：提醒睡觉时间和响铃时间在同一天
+            // 需要确保提醒睡觉时间 < 响铃时间（否则设置有问题）
+            if (sleep_time_minutes < wakeup_time_minutes) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 static void alarm_screen_task(void *arg)
 {
     while (1) {
-        esp_lv_adapter_lock(-1);
         time_t now = time(NULL);
         struct tm tm_now;
         localtime_r(&now, &tm_now);
-        // 如果到了闹钟响铃时间
-        if (tm_now.tm_hour == wakeup_hour && tm_now.tm_min == wakeup_minute) {
-            // alarm_audio_play();
-            ESP_LOGI("ALARM", "Alarm time up");
-  
+
+        int current_year  = tm_now.tm_year + 1900;
+        int current_month = tm_now.tm_mon + 1;
+        int current_day   = tm_now.tm_mday;
+        // tm_wday: Sunday=0, Monday=1, Tuesday=2, Wednesday=3, Thursday=4, Friday=5, Saturday=6
+        int current_wday  = tm_now.tm_wday == 0 ? 6 : tm_now.tm_wday - 1;
+        ESP_LOGI("Alarm", "current_wday = %d", current_wday);
+
+        bool is_sleep_time_match = (tm_now.tm_hour == sleep_hour && tm_now.tm_min == sleep_minute);
+        bool is_wakeup_time_match = (tm_now.tm_hour == wakeup_hour && tm_now.tm_min == wakeup_minute);
+
+        bool is_sleep_triggered = s_last_notify_sleep_year == current_year &&
+                                  s_last_notify_sleep_month == current_month &&
+                                  s_last_notify_sleep_day == current_day;
+        bool is_wakeup_triggered = s_last_notify_wakeup_year == current_year &&
+                                   s_last_notify_wakeup_month == current_month &&
+                                   s_last_notify_wakeup_day == current_day;
+
+        // 读取闹钟设置，增加星期几的判断，有个地方会比较麻烦，提醒睡觉时间和起床时间可能是跨天的
+        alarm_cfg_t g_alarm_cfg;
+        if (!alarm_cfg_read(&g_alarm_cfg)) {
+            alarm_cfg_set_default(&g_alarm_cfg);
+            alarm_cfg_write(&g_alarm_cfg);
         }
-        // 如果到了理论睡觉时间
-        if (tm_now.tm_hour == sleep_hour && tm_now.tm_min == sleep_minute) {
-            ESP_LOGI("ALARM", "Sleep time up");
+        // MON, TUE, WED, THU, FRI, SAT, SUN
+        ESP_LOGI("Alarm", "read_alarm_settings: en_weekday = %d, %d, %d, %d, %d, %d, %d", 
+            g_alarm_cfg.en_weekday[0], g_alarm_cfg.en_weekday[1], g_alarm_cfg.en_weekday[2], g_alarm_cfg.en_weekday[3], g_alarm_cfg.en_weekday[4], g_alarm_cfg.en_weekday[5], g_alarm_cfg.en_weekday[6]);
+        
+        bool is_weekday_match_wake = g_alarm_cfg.en_weekday[current_wday];
+
+        // 使用函数判断是否需要提醒睡觉，处理跨天情况
+        bool is_weekday_match_sleep = should_remind_sleep(wakeup_hour, wakeup_minute,
+                                        sleep_hour, sleep_minute, g_alarm_cfg.en_weekday, current_wday);
+
+        esp_lv_adapter_lock(-1);
+        // 如果到了理论睡觉时间：弹出通知，直到用户点击，或 3 分钟后自动关闭
+        if (is_sleep_time_match && !is_sleep_triggered && is_weekday_match_sleep) {
+            if (!s_is_notifying_sleep) { 
+                s_is_notifying_sleep = true;
+                s_last_notify_sleep_year = current_year;
+                s_last_notify_sleep_month = current_month;
+                s_last_notify_sleep_day = current_day;
+                ESP_LOGI("ALARM", "Sleep time up");
+                alarm_audio_play(ALARM_NOTIFY_SLEEP);
+                lv_obj_remove_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
+                alarm_notify_timer_start(ALARM_NOTIFY_SLEEP);
+            }
         }
-  
-        //update_time_screen();
+        // 如果到了闹钟响铃时间：弹出通知，直到用户点击，或 3 分钟后自动关闭
+        if (is_wakeup_time_match && !is_wakeup_triggered && is_weekday_match_wake) {
+            if (!s_is_notifying_wake) {
+                s_is_notifying_wake = true;
+                s_last_notify_wakeup_year = current_year;
+                s_last_notify_wakeup_month = current_month;
+                s_last_notify_wakeup_day = current_day;
+                ESP_LOGI("ALARM", "Alarm time up");
+                // 可选：响铃/播报
+                alarm_audio_play(ALARM_NOTIFY_WAKE);
+                lv_obj_remove_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
+                alarm_notify_timer_start(ALARM_NOTIFY_WAKE);
+            }
+        }
         esp_lv_adapter_unlock();
         ESP_LOGI("ALARM", "Time screen task updated");
         vTaskDelay(pdMS_TO_TICKS(10000));

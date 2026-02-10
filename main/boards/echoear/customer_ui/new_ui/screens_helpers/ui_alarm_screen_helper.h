@@ -4,7 +4,10 @@
 extern "C" {
 #endif
 
-void alarm_audio_play(void);
+#include "lvgl.h"
+#include "screens/ui_alarm_screen.h"
+
+void alarm_audio_play(alarm_notify_type_t type);
 
 #ifdef __cplusplus
 }

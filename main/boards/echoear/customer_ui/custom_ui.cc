@@ -62,6 +62,9 @@ static bool custom_ui_page_switch_callback(const char *pre_page, void *user_data
             (current_page == NULL || strcmp(current_page, "POMODORO_SCREEN1") != 0)) {
         pomodoro1_timer_stop();
     }
+    if (pre_page != nullptr && strcmp(pre_page, "ALARM_SCREEN") == 0){
+        alarm_screen_task_stop();
+    }
     return false;  /* Use default switch */
 }
 
