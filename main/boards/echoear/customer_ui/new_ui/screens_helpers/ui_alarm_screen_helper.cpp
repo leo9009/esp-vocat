@@ -4,6 +4,8 @@
 #include <string>
 #include "application.h"
 #include "assets/lang_config.h"
+#include "file_loader.h"
+#include "ui_bridge.h"
 
 static const char *WakeWord_Weather = "今天天气怎么样";
 static const char *WakeWord_Music = "直接播放一小段音乐";
@@ -89,4 +91,32 @@ extern "C" void alarm_audio_play(alarm_notify_type_t type)
             ESP_LOGW("ALARM", "Unknown alarm type: %d", type);
             break;
     }
+}
+
+extern "C" void alarm_start_sleep_for_mcp_callback(int32_t end_hour, int32_t end_min)
+{
+    ESP_LOGI("ALARM", "alarm_start_sleep_for_mcp_callback: end_hour = %d, end_min = %d", end_hour, end_min);
+    
+    if (end_hour < 0 || end_hour >= 24) {
+        ESP_LOGW("ALARM", "Invalid end_hour: %d (must be 0-23)", end_hour);
+        return;
+    }
+    if (end_min < 0 || end_min >= 60) {
+        ESP_LOGW("ALARM", "Invalid end_min: %d (must be 0-59)", end_min);
+        return;
+    }
+    
+    alarm_state_t g_alarm_state;
+    if (!alarm_state_read(&g_alarm_state)) {
+        g_alarm_state.wakeup_hour = 7;
+        g_alarm_state.wakeup_minute = 30;
+        g_alarm_state.alarm_stored_time = 1800;
+        alarm_state_write(&g_alarm_state);   // 第一次运行生成文件
+    }
+
+    g_alarm_state.wakeup_hour = end_hour;
+    g_alarm_state.wakeup_minute = end_min;
+    alarm_state_write(&g_alarm_state);
+
+    ui_bridge_switch_page("ALARM_SCREEN");
 }

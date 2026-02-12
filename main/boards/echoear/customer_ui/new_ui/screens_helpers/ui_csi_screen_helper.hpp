@@ -10,7 +10,7 @@ static void ui_event_csi_date_cb(lv_event_t *e)
     }
 }
 
-void ui_csi_event_callback_register(void)
+inline void ui_csi_event_callback_register(void)
 {
     // 检查 ui_Image4 是否已经初始化，如果没有则跳过注册
     // 因为页面可能还没有被创建（页面是懒加载的）

@@ -9,7 +9,7 @@ static void ui_event_function_for_csi_linechart_Screen(lv_event_t * e)
     }
 }
 
-void ui_csi_linechart_Screen_event_callback_register(void)
+inline void ui_csi_linechart_Screen_event_callback_register(void)
 {
     // 为整个条形统计数据UI添加click事件，点击 ui时就可以切换回活动事件页面
     // 检查 ui_csi_real_screen 是否已经初始化，如果没有则跳过注册

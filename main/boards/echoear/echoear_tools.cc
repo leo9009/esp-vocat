@@ -7,6 +7,8 @@
 #include "assets/lang_config.h"
 #include <esp_log.h>
 #include "custom_ui.h"
+#include "ui_alarm_screen_helper.h"
+#include "event_register.hpp"
 
 #define TAG "EchoEarTools"
 
@@ -126,7 +128,8 @@ void EchoEarTools::Initialize(EspS3Cat* board)
     }), [](const PropertyList& properties) -> ReturnValue {
         int minutes = properties["minutes"].value<int>();
         ESP_LOGI(TAG, "Starting pomodoro timer with %d minutes", minutes);
-        alarm_start_pomodoro(minutes);
+        // alarm_start_pomodoro(minutes);
+        alarm_start_pomodoro_for_mcp_callback(minutes);
         return true;
     });
 
@@ -171,7 +174,8 @@ void EchoEarTools::Initialize(EspS3Cat* board)
         }
         
         ESP_LOGI(TAG, "Setting sleep timer: current time -> %02d:%02d", end_hour, end_min);
-        alarm_start_sleep(end_hour, end_min);
+        // alarm_start_sleep(end_hour, end_min);
+        alarm_start_sleep_for_mcp_callback(end_hour, end_min);
         return true;
     });
 
