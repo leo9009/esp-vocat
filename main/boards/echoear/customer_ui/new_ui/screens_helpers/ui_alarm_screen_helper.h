@@ -4,9 +4,9 @@
 extern "C" {
 #endif
 
-#include "lvgl.h"
-#include "screens/ui_alarm_screen.h"
+#include "ui_events.h"
 
+void alarm_audio_play_media(alarm_play_media_type_t media_type);
 void alarm_audio_play(alarm_notify_type_t type);
 
 #ifdef __cplusplus

@@ -35,6 +35,9 @@ SET(SOURCES screens/ui_Time_Screen.c
     images/ui_img_stop_icon_png.c
     images/ui_img_cat_reading_png.c
     images/muyu_white.c
+    images/ui_img_music_fill_png.c
+    images/ui_img_vector1_png.c
+    images/ui_img_chart_fill_png.c
     fonts/ui_font_Heiti14.c
     fonts/ui_font_Heiti16.c
     fonts/ui_font_Heiti18.c

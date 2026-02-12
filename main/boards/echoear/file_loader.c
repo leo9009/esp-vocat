@@ -17,7 +17,7 @@
 #include "freertos/task.h"
 #include "csi_hms.h"
 #include "file_loader.h"
-
+#include "ui_events.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
 #include "sd_test_io.h"
@@ -1077,8 +1077,9 @@ bool alarm_cfg_write(const alarm_cfg_t *cfg)
     }
     fprintf(f, "\n");
 
-    fprintf(f, "setting_1=%d\n", cfg->setting_1 ? 1 : 0);
-    fprintf(f, "setting_2=%d\n", cfg->setting_2 ? 1 : 0);
+    // fprintf(f, "setting_1=%d\n", cfg->setting_1 ? 1 : 0);
+    // fprintf(f, "setting_2=%d\n", cfg->setting_2 ? 1 : 0);
+    fprintf(f, "play_media_type=%d\n", cfg->play_media_type);
     fclose(f);
 
     ESP_LOGI(TAG, "闹钟配置写入完成");
@@ -1134,8 +1135,9 @@ bool alarm_cfg_read(alarm_cfg_t *cfg)
             continue;
         }
 
-        if (sscanf(line, "setting_1=%d", (int *)&cfg->setting_1) == 1) continue;
-        if (sscanf(line, "setting_2=%d", (int *)&cfg->setting_2) == 1) continue;
+        // if (sscanf(line, "setting_1=%d", (int *)&cfg->setting_1) == 1) continue;
+        // if (sscanf(line, "setting_2=%d", (int *)&cfg->setting_2) == 1) continue;
+        if (sscanf(line, "play_media_type=%d", (int *)&cfg->play_media_type) == 1) continue;
     }
 
     fclose(f);

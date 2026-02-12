@@ -45,11 +45,6 @@ extern lv_obj_t * uic_Image133;
 extern lv_obj_t * uic_alarm_up_time2;
 extern lv_obj_t * uic_Image23;
 
-typedef enum {
-    ALARM_NOTIFY_SLEEP = 0,
-    ALARM_NOTIFY_WAKE  = 1,
-    ALARM_NOTIFY_COUNT = 2,
-} alarm_notify_type_t;
 void alarm_notify_timer_start(alarm_notify_type_t type);
 void alarm_screen_task_stop(void);
 

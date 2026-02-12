@@ -8,6 +8,7 @@ extern "C" {
 #include <time.h>
 #include <string.h>
 #include <stdint.h>
+#include "ui_events.h"
 
 #define STATUS_LENGTH 144  // 24小时 * 6 = 每10分钟一个状态
 typedef struct {
@@ -31,8 +32,9 @@ typedef struct {
 
 typedef struct {
     bool    en_weekday[7];
-    bool    setting_1;
-    bool    setting_2;
+    // bool    setting_1;
+    // bool    setting_2;
+    alarm_play_media_type_t play_media_type;
 } alarm_cfg_t;
 
 extern int active_count;

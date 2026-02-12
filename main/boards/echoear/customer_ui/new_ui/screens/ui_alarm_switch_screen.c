@@ -7,32 +7,47 @@
 #include "../../file_loader.h"
 #include "esp_log.h"
 
+
+lv_obj_t * uic_alarm_Image10;
+lv_obj_t * uic_alarm_Image2;
+lv_obj_t * uic_alarm_Image1;
 lv_obj_t * ui_alarm_switch_screen = NULL;
 lv_obj_t * ui_alarm_setting_label = NULL;
 lv_obj_t * ui_Mon_Cont = NULL;
-lv_obj_t * ui_Sun_Cont = NULL;
-lv_obj_t * ui_Sat_Cont = NULL;
-lv_obj_t * ui_Fri_Cont = NULL;
-lv_obj_t * ui_Thu__Cont = NULL;
-lv_obj_t * ui_Wedn_Cont = NULL;
-lv_obj_t * ui_Tue_Cont = NULL;
-lv_obj_t * ui_Thu_Label = NULL;
-lv_obj_t * ui_Fri_Label = NULL;
-lv_obj_t * ui_Sat_Label = NULL;
-lv_obj_t * ui_Sun_Label = NULL;
-lv_obj_t * ui_Wedn_Label = NULL;
-lv_obj_t * ui_Tue_Label = NULL;
 lv_obj_t * ui_Mon_Label = NULL;
+lv_obj_t * ui_Sun_Cont = NULL;
+lv_obj_t * ui_Sun_Label = NULL;
+lv_obj_t * ui_Sat_Cont = NULL;
+lv_obj_t * ui_Sat_Label = NULL;
+lv_obj_t * ui_Fri_Cont = NULL;
+lv_obj_t * ui_Fri_Label = NULL;
+lv_obj_t * ui_Thu__Cont = NULL;
+lv_obj_t * ui_Thu_Label = NULL;
+lv_obj_t * ui_Wedn_Cont = NULL;
+lv_obj_t * ui_Wedn_Label = NULL;
+lv_obj_t * ui_Tue_Cont = NULL;
+lv_obj_t * ui_Tue_Label = NULL;
 lv_obj_t * ui_alarm_switch_title = NULL;
 lv_obj_t * ui_alarm_setting_label_1 = NULL;
-lv_obj_t * ui_alarm_setting_button_1 = NULL;
-lv_obj_t * ui_alarm_setting_label_2 = NULL;
-lv_obj_t * ui_alarm_setting_button_2 = NULL;
 lv_obj_t * ui_back_button = NULL;
+lv_obj_t * ui_alarm_setting_label2 = NULL;
+lv_obj_t * ui_Mon_Cont2 = NULL;
+lv_obj_t * ui_Wedn_Cont2 = NULL;
+lv_obj_t * ui_Tue_Cont2 = NULL;
+lv_obj_t * ui_alarm_setting_label_3 = NULL;
+lv_obj_t * ui_alarm_setting_label_4 = NULL;
+lv_obj_t * ui_alarm_setting_label_5 = NULL;
+lv_obj_t * ui_alarm_Image1 = NULL;
+lv_obj_t * ui_alarm_Image2 = NULL;
+lv_obj_t * ui_alarm_Image10 = NULL;
+
+static const char * TAG = "Alarm_Switch";
 
 static bool en_weekday[7] = {true};
-static bool setting_1 = false;
-static bool setting_2 = false;
+// static bool setting_1 = false;
+// static bool setting_2 = false;
+static alarm_play_media_type_t play_media_type = ALARM_PLAY_MEDIA_TYPE_NONE;
+
 
 enum Weekday {
     MON = 0,  // 星期一
@@ -47,10 +62,44 @@ enum Weekday {
 static void save_alarm_settings(){
     alarm_cfg_t g_alarm_cfg;
     memcpy(g_alarm_cfg.en_weekday,en_weekday, sizeof(en_weekday));
-    g_alarm_cfg.setting_1 = setting_1;
-    g_alarm_cfg.setting_2 = setting_2;
+    // g_alarm_cfg.setting_1 = setting_1;
+    // g_alarm_cfg.setting_2 = setting_2;
+    g_alarm_cfg.play_media_type = play_media_type;
     alarm_cfg_write(&g_alarm_cfg);   // 第一次运行生成文件
 }
+
+static void set_play_media_type_image(alarm_play_media_type_t media_type)
+{
+    ESP_LOGI(TAG, "set play_media_type to %d", media_type);
+    switch (media_type) {
+        case ALARM_PLAY_MEDIA_TYPE_NONE:
+            play_media_type = ALARM_PLAY_MEDIA_TYPE_NONE;
+            lv_obj_set_style_bg_opa(ui_Mon_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Wedn_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Tue_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            break;
+        case ALARM_PLAY_MEDIA_TYPE_WEATHER:
+            play_media_type = ALARM_PLAY_MEDIA_TYPE_WEATHER;
+            lv_obj_set_style_bg_opa(ui_Mon_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Wedn_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Tue_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);  
+            break;
+        case ALARM_PLAY_MEDIA_TYPE_MUSIC:
+            play_media_type = ALARM_PLAY_MEDIA_TYPE_MUSIC;
+            lv_obj_set_style_bg_opa(ui_Mon_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);  
+            lv_obj_set_style_bg_opa(ui_Wedn_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Tue_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            break;
+        case ALARM_PLAY_MEDIA_TYPE_NEWS:
+            play_media_type = ALARM_PLAY_MEDIA_TYPE_NEWS;
+            lv_obj_set_style_bg_opa(ui_Mon_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Wedn_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(ui_Tue_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+            break;
+    }
+    save_alarm_settings();
+}
+
 // event funtions
 static void ui_event_Mon_Cont(lv_event_t * e)
 {
@@ -157,38 +206,74 @@ static void ui_event_Tue_Cont(lv_event_t * e)
     }
 }
 
-static void ui_event_alarm_setting_button_1(lv_event_t * e)
+// static void ui_event_alarm_setting_button_1(lv_event_t * e)
+// {
+//     lv_event_code_t event_code = lv_event_get_code(e);
+
+//     if(event_code == LV_EVENT_CLICKED) {
+//         setting_1 = !setting_1;
+//         if (setting_1) {
+//             lv_image_set_src(ui_alarm_setting_button_1, &ui_img_group_54_png);
+//         } else {
+//             lv_image_set_src(ui_alarm_setting_button_1, &ui_img_ellipse_38_png);
+//         }
+//         save_alarm_settings();
+//     }
+// }
+
+// static void ui_event_alarm_setting_button_2(lv_event_t * e)
+// {
+//     lv_event_code_t event_code = lv_event_get_code(e);
+
+//     if(event_code == LV_EVENT_CLICKED) {
+//         if (setting_2 != 0) {
+//             setting_2 = 0;
+//         } else {
+//             setting_2 = 1;
+//         }
+//         if (setting_2) {
+//             lv_image_set_src(ui_alarm_setting_button_2, &ui_img_group_54_png);
+//         } else {
+//             lv_image_set_src(ui_alarm_setting_button_2, &ui_img_ellipse_38_png);
+//         }
+
+//         save_alarm_settings();
+//     }
+// }
+
+static void ui_event_Mon_Cont2(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-
-    if(event_code == LV_EVENT_CLICKED) {
-        setting_1 = !setting_1;
-        if (setting_1) {
-            lv_image_set_src(ui_alarm_setting_button_1, &ui_img_group_54_png);
+    if (event_code == LV_EVENT_CLICKED) {
+        if (play_media_type == ALARM_PLAY_MEDIA_TYPE_WEATHER) {
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_NONE);
         } else {
-            lv_image_set_src(ui_alarm_setting_button_1, &ui_img_ellipse_38_png);
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_WEATHER);
         }
-        save_alarm_settings();
     }
 }
 
-static void ui_event_alarm_setting_button_2(lv_event_t * e)
+static void ui_event_Wedn_Cont2(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
-
-    if(event_code == LV_EVENT_CLICKED) {
-        if (setting_2 != 0) {
-            setting_2 = 0;
+    if (event_code == LV_EVENT_CLICKED) {
+        if (play_media_type == ALARM_PLAY_MEDIA_TYPE_MUSIC) {
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_NONE);
         } else {
-            setting_2 = 1;
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_MUSIC);
         }
-        if (setting_2) {
-            lv_image_set_src(ui_alarm_setting_button_2, &ui_img_group_54_png);
-        } else {
-            lv_image_set_src(ui_alarm_setting_button_2, &ui_img_ellipse_38_png);
-        }
+    }
+}
 
-        save_alarm_settings();
+static void ui_event_Tue_Cont2(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    if (event_code == LV_EVENT_CLICKED) {
+        if (play_media_type == ALARM_PLAY_MEDIA_TYPE_NEWS) {
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_NONE);
+        } else {
+            set_play_media_type_image(ALARM_PLAY_MEDIA_TYPE_NEWS);
+        }
     }
 }
 
@@ -218,7 +303,7 @@ lv_obj_t * ui_alarm_switch_screen_screen_init(lv_obj_t *parent)
     lv_obj_set_width(ui_alarm_setting_label, 320);
     lv_obj_set_height(ui_alarm_setting_label, 54);
     lv_obj_set_x(ui_alarm_setting_label, 0);
-    lv_obj_set_y(ui_alarm_setting_label, -60);
+    lv_obj_set_y(ui_alarm_setting_label, -32);
     lv_obj_set_align(ui_alarm_setting_label, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_alarm_setting_label, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_radius(ui_alarm_setting_label, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -374,8 +459,8 @@ lv_obj_t * ui_alarm_switch_screen_screen_init(lv_obj_t *parent)
     ui_alarm_switch_title = lv_label_create(ui_alarm_switch_screen);
     lv_obj_set_width(ui_alarm_switch_title, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_alarm_switch_title, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_alarm_switch_title, -94);
-    lv_obj_set_y(ui_alarm_switch_title, -108);
+    lv_obj_set_x(ui_alarm_switch_title, 0);
+    lv_obj_set_y(ui_alarm_switch_title, -86);
     lv_obj_set_align(ui_alarm_switch_title, LV_ALIGN_CENTER);
     lv_label_set_text(ui_alarm_switch_title, "启用日期");
     lv_obj_set_style_text_color(ui_alarm_switch_title, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -385,54 +470,140 @@ lv_obj_t * ui_alarm_switch_screen_screen_init(lv_obj_t *parent)
     ui_alarm_setting_label_1 = lv_label_create(ui_alarm_switch_screen);
     lv_obj_set_width(ui_alarm_setting_label_1, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_alarm_setting_label_1, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_alarm_setting_label_1, -33);
-    lv_obj_set_y(ui_alarm_setting_label_1, 32);
+    lv_obj_set_x(ui_alarm_setting_label_1, 0);
+    lv_obj_set_y(ui_alarm_setting_label_1, 27);
     lv_obj_set_align(ui_alarm_setting_label_1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_alarm_setting_label_1, "关闭闹钟后天气播报");
+    lv_label_set_text(ui_alarm_setting_label_1, "起床后播放");
     lv_obj_set_style_text_color(ui_alarm_setting_label_1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_alarm_setting_label_1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_alarm_setting_label_1, &ui_font_Heiti20medium, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_alarm_setting_button_1 = lv_image_create(ui_alarm_switch_screen);
-    lv_image_set_src(ui_alarm_setting_button_1, &ui_img_group_54_png);
-    lv_obj_set_width(ui_alarm_setting_button_1, LV_SIZE_CONTENT);   /// 30
-    lv_obj_set_height(ui_alarm_setting_button_1, LV_SIZE_CONTENT);    /// 30
-    lv_obj_set_x(ui_alarm_setting_button_1, 87);
-    lv_obj_set_y(ui_alarm_setting_button_1, 32);
-    lv_obj_set_align(ui_alarm_setting_button_1, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_alarm_setting_button_1, LV_OBJ_FLAG_CLICKABLE);     /// Flags
-    lv_obj_remove_flag(ui_alarm_setting_button_1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-
-    ui_alarm_setting_label_2 = lv_label_create(ui_alarm_switch_screen);
-    lv_obj_set_width(ui_alarm_setting_label_2, LV_SIZE_CONTENT);   /// 1
-    lv_obj_set_height(ui_alarm_setting_label_2, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_alarm_setting_label_2, -33);
-    lv_obj_set_y(ui_alarm_setting_label_2, 82);
-    lv_obj_set_align(ui_alarm_setting_label_2, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_alarm_setting_label_2, "关闭闹钟后日程提醒");
-    lv_obj_set_style_text_color(ui_alarm_setting_label_2, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(ui_alarm_setting_label_2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_alarm_setting_label_2, &ui_font_Heiti20medium, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_alarm_setting_button_2 = lv_image_create(ui_alarm_switch_screen);
-    lv_image_set_src(ui_alarm_setting_button_2, &ui_img_ellipse_38_png);
-    lv_obj_set_width(ui_alarm_setting_button_2, LV_SIZE_CONTENT);   /// 30
-    lv_obj_set_height(ui_alarm_setting_button_2, LV_SIZE_CONTENT);    /// 30
-    lv_obj_set_x(ui_alarm_setting_button_2, 87);
-    lv_obj_set_y(ui_alarm_setting_button_2, 82);
-    lv_obj_set_align(ui_alarm_setting_button_2, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_alarm_setting_button_2, LV_OBJ_FLAG_CLICKABLE);     /// Flags
-    lv_obj_remove_flag(ui_alarm_setting_button_2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_back_button = lv_image_create(ui_alarm_switch_screen);
     lv_image_set_src(ui_back_button, &ui_img_subtract_png);
     lv_obj_set_width(ui_back_button, LV_SIZE_CONTENT);   /// 44
     lv_obj_set_height(ui_back_button, LV_SIZE_CONTENT);    /// 44
     lv_obj_set_x(ui_back_button, 0);
-    lv_obj_set_y(ui_back_button, -131);
+    lv_obj_set_y(ui_back_button, -141);
     lv_obj_set_align(ui_back_button, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_back_button, LV_OBJ_FLAG_CLICKABLE);     /// Flags
     lv_obj_remove_flag(ui_back_button, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_alarm_setting_label2 = lv_obj_create(ui_alarm_switch_screen);
+    lv_obj_set_width(ui_alarm_setting_label2, 244);
+    lv_obj_set_height(ui_alarm_setting_label2, 76);
+    lv_obj_set_x(ui_alarm_setting_label2, 0);
+    lv_obj_set_y(ui_alarm_setting_label2, 94);
+    lv_obj_set_align(ui_alarm_setting_label2, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_alarm_setting_label2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_alarm_setting_label2, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_alarm_setting_label2, lv_color_hex(0x4495FB), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_alarm_setting_label2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_alarm_setting_label2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Mon_Cont2 = lv_obj_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_Mon_Cont2, 60);
+    lv_obj_set_height(ui_Mon_Cont2, 60);
+    lv_obj_set_x(ui_Mon_Cont2, -85);
+    lv_obj_set_y(ui_Mon_Cont2, -1);
+    lv_obj_set_align(ui_Mon_Cont2, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_Mon_Cont2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_Mon_Cont2, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Mon_Cont2, lv_color_hex(0xF6C231), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Mon_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Mon_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Wedn_Cont2 = lv_obj_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_Wedn_Cont2, 60);
+    lv_obj_set_height(ui_Wedn_Cont2, 60);
+    lv_obj_set_x(ui_Wedn_Cont2, 85);
+    lv_obj_set_y(ui_Wedn_Cont2, -1);
+    lv_obj_set_align(ui_Wedn_Cont2, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_Wedn_Cont2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_Wedn_Cont2, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Wedn_Cont2, lv_color_hex(0xF6C231), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Wedn_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Wedn_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Tue_Cont2 = lv_obj_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_Tue_Cont2, 60);
+    lv_obj_set_height(ui_Tue_Cont2, 60);
+    lv_obj_set_x(ui_Tue_Cont2, 0);
+    lv_obj_set_y(ui_Tue_Cont2, -1);
+    lv_obj_set_align(ui_Tue_Cont2, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_Tue_Cont2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_Tue_Cont2, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Tue_Cont2, lv_color_hex(0xF6C231), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Tue_Cont2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Tue_Cont2, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_alarm_setting_label_3 = lv_label_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_alarm_setting_label_3, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_alarm_setting_label_3, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_alarm_setting_label_3, -85);
+    lv_obj_set_y(ui_alarm_setting_label_3, 18);
+    lv_obj_set_align(ui_alarm_setting_label_3, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_alarm_setting_label_3, "天气");
+    lv_obj_set_style_text_color(ui_alarm_setting_label_3, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_alarm_setting_label_3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_alarm_setting_label_3, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_alarm_setting_label_4 = lv_label_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_alarm_setting_label_4, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_alarm_setting_label_4, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_alarm_setting_label_4, 0);
+    lv_obj_set_y(ui_alarm_setting_label_4, 18);
+    lv_obj_set_align(ui_alarm_setting_label_4, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_alarm_setting_label_4, "新闻");
+    lv_obj_set_style_text_color(ui_alarm_setting_label_4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_alarm_setting_label_4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_alarm_setting_label_4, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_alarm_setting_label_5 = lv_label_create(ui_alarm_setting_label2);
+    lv_obj_set_width(ui_alarm_setting_label_5, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_alarm_setting_label_5, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_alarm_setting_label_5, 85);
+    lv_obj_set_y(ui_alarm_setting_label_5, 18);
+    lv_obj_set_align(ui_alarm_setting_label_5, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_alarm_setting_label_5, "音乐");
+    lv_obj_set_style_text_color(ui_alarm_setting_label_5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_alarm_setting_label_5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_alarm_setting_label_5, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_alarm_Image1 = lv_image_create(ui_alarm_setting_label2);
+    lv_image_set_src(ui_alarm_Image1, &ui_img_vector1_png);
+    lv_obj_set_width(ui_alarm_Image1, LV_SIZE_CONTENT);   /// 30
+    lv_obj_set_height(ui_alarm_Image1, LV_SIZE_CONTENT);    /// 30
+    lv_obj_set_x(ui_alarm_Image1, -85);
+    lv_obj_set_y(ui_alarm_Image1, -12);
+    lv_obj_set_align(ui_alarm_Image1, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_alarm_Image1, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_alarm_Image1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_alarm_Image1, 100);
+
+    ui_alarm_Image2 = lv_image_create(ui_alarm_setting_label2);
+    lv_image_set_src(ui_alarm_Image2, &ui_img_chart_fill_png);
+    lv_obj_set_width(ui_alarm_Image2, LV_SIZE_CONTENT);   /// 104
+    lv_obj_set_height(ui_alarm_Image2, LV_SIZE_CONTENT);    /// 104
+    lv_obj_set_x(ui_alarm_Image2, 0);
+    lv_obj_set_y(ui_alarm_Image2, -12);
+    lv_obj_set_align(ui_alarm_Image2, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_alarm_Image2, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_alarm_Image2, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_alarm_Image2, 100);
+
+    ui_alarm_Image10 = lv_image_create(ui_alarm_setting_label2);
+    lv_image_set_src(ui_alarm_Image10, &ui_img_music_fill_png);
+    lv_obj_set_width(ui_alarm_Image10, LV_SIZE_CONTENT);   /// 120
+    lv_obj_set_height(ui_alarm_Image10, LV_SIZE_CONTENT);    /// 120
+    lv_obj_set_x(ui_alarm_Image10, 85);
+    lv_obj_set_y(ui_alarm_Image10, -12);
+    lv_obj_set_align(ui_alarm_Image10, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_alarm_Image10, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_alarm_Image10, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_alarm_Image10, 100);
+    uic_alarm_Image1 = ui_alarm_Image1;
+    uic_alarm_Image2 = ui_alarm_Image2;
+    uic_alarm_Image10 = ui_alarm_Image10;
 
     lv_obj_add_event_cb(ui_Mon_Cont, ui_event_Mon_Cont, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Sun_Cont, ui_event_Sun_Cont, LV_EVENT_ALL, NULL);
@@ -441,9 +612,12 @@ lv_obj_t * ui_alarm_switch_screen_screen_init(lv_obj_t *parent)
     lv_obj_add_event_cb(ui_Thu__Cont, ui_event_Thu__Cont, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Wedn_Cont, ui_event_Wedn_Cont, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Tue_Cont, ui_event_Tue_Cont, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_alarm_setting_button_1, ui_event_alarm_setting_button_1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_alarm_setting_button_2, ui_event_alarm_setting_button_2, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_back_button, ui_event_back_button, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_Mon_Cont2, ui_event_Mon_Cont2, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_Wedn_Cont2, ui_event_Wedn_Cont2, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_Tue_Cont2, ui_event_Tue_Cont2, LV_EVENT_ALL, NULL);
+
+    // read_alarm_settings();
 
     return ui_alarm_switch_screen;
 }
@@ -456,24 +630,32 @@ void ui_alarm_switch_screen_screen_destroy(void)
     ui_alarm_switch_screen = NULL;
     ui_alarm_setting_label = NULL;
     ui_Mon_Cont = NULL;
-    ui_Sun_Cont = NULL;
-    ui_Sat_Cont = NULL;
-    ui_Fri_Cont = NULL;
-    ui_Thu__Cont = NULL;
-    ui_Wedn_Cont = NULL;
-    ui_Tue_Cont = NULL;
-    ui_Thu_Label = NULL;
-    ui_Fri_Label = NULL;
-    ui_Sat_Label = NULL;
-    ui_Sun_Label = NULL;
-    ui_Wedn_Label = NULL;
-    ui_Tue_Label = NULL;
     ui_Mon_Label = NULL;
+    ui_Sun_Cont = NULL;
+    ui_Sun_Label = NULL;
+    ui_Sat_Cont = NULL;
+    ui_Sat_Label = NULL;
+    ui_Fri_Cont = NULL;
+    ui_Fri_Label = NULL;
+    ui_Thu__Cont = NULL;
+    ui_Thu_Label = NULL;
+    ui_Wedn_Cont = NULL;
+    ui_Wedn_Label = NULL;
+    ui_Tue_Cont = NULL;
+    ui_Tue_Label = NULL;
     ui_alarm_switch_title = NULL;
     ui_alarm_setting_label_1 = NULL;
-    ui_alarm_setting_button_1 = NULL;
-    ui_alarm_setting_label_2 = NULL;
-    ui_alarm_setting_button_2 = NULL;
+    ui_back_button = NULL;
+    ui_alarm_setting_label2 = NULL;
+    ui_Mon_Cont2 = NULL;
+    ui_Wedn_Cont2 = NULL;
+    ui_Tue_Cont2 = NULL;
+    ui_alarm_setting_label_3 = NULL;
+    ui_alarm_setting_label_4 = NULL;
+    ui_alarm_setting_label_5 = NULL;
+    ui_Image1 = NULL;
+    ui_Image2 = NULL;
+    ui_Image10 = NULL;
 
 }
 
@@ -482,8 +664,9 @@ static void alarm_cfg_set_default(alarm_cfg_t *cfg)
     bool weekday[7] = {1, 1, 1, 1, 1, 0, 0};
     memcpy(cfg->en_weekday, weekday, sizeof(weekday));
 
-    cfg->setting_1 = true;
-    cfg->setting_2 = false;
+    // cfg->setting_1 = true;
+    // cfg->setting_2 = false;
+    cfg->play_media_type = ALARM_PLAY_MEDIA_TYPE_NONE;
 }
 
 
@@ -496,10 +679,11 @@ void read_alarm_settings()
         alarm_cfg_write(&g_alarm_cfg);   // 第一次运行生成文件
     }
     memcpy(en_weekday, g_alarm_cfg.en_weekday, sizeof(g_alarm_cfg.en_weekday));
-    setting_1 = g_alarm_cfg.setting_1;
-    setting_2 = g_alarm_cfg.setting_2;
-    ESP_LOGI("123", "read_alarm_settings: en_weekday = %d, %d, %d, %d, %d, %d, %d", en_weekday[MON], en_weekday[TUE], en_weekday[WED], en_weekday[THU], en_weekday[FRI], en_weekday[SAT], en_weekday[SUN]);
-    ESP_LOGI("123", "read_alarm_settings: setting_1 = %d, setting_2 = %d", setting_1, setting_2);
+    // setting_1 = g_alarm_cfg.setting_1;
+    // setting_2 = g_alarm_cfg.setting_2;
+    play_media_type = g_alarm_cfg.play_media_type;
+    ESP_LOGI(TAG, "read_alarm_settings: en_weekday = %d, %d, %d, %d, %d, %d, %d", en_weekday[MON], en_weekday[TUE], en_weekday[WED], en_weekday[THU], en_weekday[FRI], en_weekday[SAT], en_weekday[SUN]);
+    ESP_LOGI(TAG, "read_alarm_settings: play_media_type = %d", play_media_type);
     if (en_weekday[MON]) {
         lv_obj_set_style_bg_opa(ui_Mon_Cont, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     } else {
@@ -535,14 +719,16 @@ void read_alarm_settings()
     } else {
         lv_obj_set_style_bg_opa(ui_Sun_Cont, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     }
-    if (setting_1) {
-        lv_image_set_src(ui_alarm_setting_button_1, &ui_img_group_54_png);
-    } else {
-        lv_image_set_src(ui_alarm_setting_button_1, &ui_img_ellipse_38_png);
-    }
-    if (setting_2) {
-        lv_image_set_src(ui_alarm_setting_button_2, &ui_img_group_54_png);
-    } else {
-        lv_image_set_src(ui_alarm_setting_button_2, &ui_img_ellipse_38_png);
-    }
+    // if (setting_1) {
+    //     lv_image_set_src(ui_alarm_setting_button_1, &ui_img_group_54_png);
+    // } else {
+    //     lv_image_set_src(ui_alarm_setting_button_1, &ui_img_ellipse_38_png);
+    // }
+    // if (setting_2) {
+    //     lv_image_set_src(ui_alarm_setting_button_2, &ui_img_group_54_png);
+    // } else {
+    //     lv_image_set_src(ui_alarm_setting_button_2, &ui_img_ellipse_38_png);
+    // }
+    // 设置存储中选择的天气、新闻、音乐（三选一或者一个都不选）
+    set_play_media_type_image(play_media_type);
 }

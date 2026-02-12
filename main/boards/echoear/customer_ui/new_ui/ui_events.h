@@ -10,6 +10,21 @@
 extern "C" {
 #endif
 
+#include "lvgl.h"
+
+typedef enum {
+    ALARM_NOTIFY_SLEEP = 0,
+    ALARM_NOTIFY_WAKE  = 1,
+    ALARM_NOTIFY_COUNT = 2,
+} alarm_notify_type_t;
+
+typedef enum {
+    ALARM_PLAY_MEDIA_TYPE_NONE = 0,
+    ALARM_PLAY_MEDIA_TYPE_WEATHER = 1,
+    ALARM_PLAY_MEDIA_TYPE_MUSIC = 2,
+    ALARM_PLAY_MEDIA_TYPE_NEWS = 3,
+} alarm_play_media_type_t;
+
 void event_csi_switch_last_day(lv_event_t * e);
 void event_csi_switch_next_day(lv_event_t * e);
 void event_csi_switch_chart(lv_event_t * e);

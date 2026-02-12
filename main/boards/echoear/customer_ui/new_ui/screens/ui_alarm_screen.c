@@ -75,9 +75,12 @@ static TaskHandle_t alarm_screen_task_handle = NULL;
 
 static const int32_t s_notify_reminder_time = 60 * 1000;
 static const int32_t s_notify_autoclose_time = 60 * 1000;
+static const int32_t s_notify_media_time = 3 * 1000;
 
 static lv_timer_t *s_notify_autoclose_timer = NULL;
 static lv_timer_t *s_notify_reminder_timer = NULL;
+static lv_timer_t *s_notify_media_timer = NULL;
+
 static bool s_is_notifying_sleep = false;
 static bool s_is_notifying_wake = false;
 
@@ -89,6 +92,25 @@ static int s_last_notify_wakeup_year = -1;
 static int s_last_notify_wakeup_month = -1;
 static int s_last_notify_wakeup_day = -1;
 
+static alarm_play_media_type_t s_play_media_type = ALARM_PLAY_MEDIA_TYPE_NONE;
+
+static void alarm_notify_media_cb(lv_timer_t *t)
+{
+    if (s_notify_media_timer) {
+        lv_timer_del(s_notify_media_timer);
+        s_notify_media_timer = NULL;
+    }
+    alarm_audio_play_media(s_play_media_type);
+}
+
+static void alarm_delay_play_media(void)
+{
+    if (s_notify_media_timer) {
+        lv_timer_del(s_notify_media_timer);
+        s_notify_media_timer = NULL;
+    }
+    s_notify_media_timer = lv_timer_create(alarm_notify_media_cb, s_notify_media_time, NULL);
+}
 
 static void alarm_notify_close(alarm_notify_type_t type)
 {
@@ -130,6 +152,7 @@ static void alarm_notify_sleep_reminder_cb(lv_timer_t *t)
         lv_timer_del(s_notify_reminder_timer);
         s_notify_reminder_timer = NULL;
     }
+    alarm_audio_play(ALARM_NOTIFY_SLEEP);
     lv_obj_remove_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
@@ -142,10 +165,13 @@ static void alarm_notify_wakeup_reminder_cb(lv_timer_t *t)
         lv_timer_del(s_notify_reminder_timer);
         s_notify_reminder_timer = NULL;
     }
+    // assert(uic_alarm_up_time2);
     lv_obj_remove_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
     alarm_notify_timer_start(ALARM_NOTIFY_WAKE);
+    alarm_audio_play(ALARM_NOTIFY_WAKE);
+    alarm_delay_play_media();
 }
 
 static void alarm_notify_autoclose_cb(lv_timer_t *t)
@@ -844,8 +870,9 @@ static void alarm_cfg_set_default(alarm_cfg_t *cfg)
     bool weekday[7] = {1, 1, 1, 1, 1, 0, 0};
     memcpy(cfg->en_weekday, weekday, sizeof(weekday));
 
-    cfg->setting_1 = true;
-    cfg->setting_2 = false;
+    // cfg->setting_1 = true;
+    // cfg->setting_2 = false;
+    cfg->play_media_type = ALARM_PLAY_MEDIA_TYPE_NONE;
 }
 
 /**
@@ -948,6 +975,8 @@ static void alarm_screen_task(void *arg)
         
         bool is_weekday_match_wake = g_alarm_cfg.en_weekday[current_wday];
 
+        s_play_media_type = g_alarm_cfg.play_media_type;
+
         // 使用函数判断是否需要提醒睡觉，处理跨天情况
         bool is_weekday_match_sleep = should_remind_sleep(wakeup_hour, wakeup_minute,
                                         sleep_hour, sleep_minute, g_alarm_cfg.en_weekday, current_wday);
@@ -978,6 +1007,7 @@ static void alarm_screen_task(void *arg)
                 ESP_LOGI("ALARM", "Alarm time up");
                 // 可选：响铃/播报
                 alarm_audio_play(ALARM_NOTIFY_WAKE);
+                alarm_delay_play_media();
                 lv_obj_remove_flag(uic_alarm_up_time2, LV_OBJ_FLAG_HIDDEN);
                 lv_obj_add_flag(uic_alarm_sleep_time, LV_OBJ_FLAG_HIDDEN);
                 lv_obj_add_flag(ui_csi_cat_icon2, LV_OBJ_FLAG_HIDDEN);
@@ -999,6 +1029,20 @@ void alarm_screen_task_stop(void)
         // 重置任务句柄
         alarm_screen_task_handle = NULL;
         ESP_LOGI("AlarmScreen", "Alarm screen task deleted");
+    }
+
+    // 记得清理所有定时器
+    if (s_notify_autoclose_timer) {
+        lv_timer_del(s_notify_autoclose_timer);
+        s_notify_autoclose_timer = NULL;
+    }
+    if (s_notify_reminder_timer) {
+        lv_timer_del(s_notify_reminder_timer);
+        s_notify_reminder_timer = NULL;
+    }
+    if (s_notify_media_timer) {
+        lv_timer_del(s_notify_media_timer);
+        s_notify_media_timer = NULL;
     }
 }
 void refresh_alarm_screen(void){
