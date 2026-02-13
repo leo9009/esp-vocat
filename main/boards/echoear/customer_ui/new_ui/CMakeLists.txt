@@ -8,6 +8,9 @@ SET(SOURCES screens/ui_Time_Screen.c
     screens/ui_alarm_info_screen.c
     screens/ui_cultivate_info_screen.c
     screens/ui_echoear_info_screen.c
+    screens/ui_music_player.c
+    screens/ui_media_player.c
+    screens/ui_player_info_screen1.c
     ui.c
     components/ui_comp_hook.c
     ui_helpers.c
@@ -38,6 +41,13 @@ SET(SOURCES screens/ui_Time_Screen.c
     images/ui_img_music_fill_png.c
     images/ui_img_vector1_png.c
     images/ui_img_chart_fill_png.c
+    images/ui_img_muyu_white_png.c
+    images/ui_img_group_62_png.c
+    images/ui_img_group_64_png.c
+    images/ui_img_group_70_png.c
+    images/ui_img_group_71_png.c
+    images/ui_img_group_72_png.c
+    images/ui_img_group_73_png.c
     fonts/ui_font_Heiti14.c
     fonts/ui_font_Heiti16.c
     fonts/ui_font_Heiti18.c

@@ -118,6 +118,10 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
                 break;
             case ECHO_BASE_CMD_RECV_SWITCH_SINGLE_CLICK:
                 ESP_LOGI(TAG, "Single click");
+                if (strcmp(current_page, PAGE_MUYU) == 0) {
+                    lvgl_muyu_click();
+                    break;
+                }
                 if(strcmp(current_page, "CUSTOM_SCREEN") == 0) {
                     // 已经在当前页面了，那么意味着页面已经初始化，对lvgl的操作只要加锁，操作控件是安全的
                     int16_t state = get_custom_screen_state();
@@ -174,7 +178,7 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
                             ui_bridge_switch_page("CSI_SCREEN");
                             break;
                         case 3:
-                            ui_bridge_switch_page("PAGE_MUYU");
+                            ui_bridge_switch_page(PAGE_MUYU);
                             break;
                         default:
                             break;

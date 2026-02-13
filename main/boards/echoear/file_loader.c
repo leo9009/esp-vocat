@@ -1037,7 +1037,7 @@ void flash_file_loader_init(void)
     last_date[0] = '\0';
     
     // 创建 FreeRTOS 任务执行循环写 CSV
-    xTaskCreate(flash_csv_write_task, "flash_csv_write_task", 4096, NULL, 5, NULL);
+    // xTaskCreate(flash_csv_write_task, "flash_csv_write_task", 4096, NULL, 5, NULL);
 }
 
 bool alarm_state_write(const alarm_state_t *state)
@@ -1056,7 +1056,7 @@ bool alarm_state_write(const alarm_state_t *state)
 
     fclose(f);
 
-    ESP_LOGI(TAG, "闹钟状态写入完成");
+    ESP_LOGI(TAG, "闹钟状态写入完成, wakeup_hour = %d, wakeup_minute = %d, alarm_stored_time = %d", state->wakeup_hour, state->wakeup_minute, state->alarm_stored_time);
     return true;
 }
 

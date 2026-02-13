@@ -11,8 +11,7 @@
 #include "new_ui/ui.h"
 #include "../app_weather.h"
 #include "ui_bridge.h"
-#include "new_ui/screens_helpers/ui_csi_screen_helper.hpp"
-#include "new_ui/screens_helpers/ui_csi_linechart_Screen_helper.hpp"
+#include "new_ui/screens_helpers/event_register.hpp"
 #include "new_ui/screens/ui_custom_screen.h"
 #include "file_loader.h"
 
@@ -134,15 +133,37 @@ void custom_ui_create(void)
     s_page_map["CULTIVATE_SCREEN"] = ui_bridge_register_page2("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, 
         nullptr, NULL, NULL, NULL, NULL, NULL);
 
+    s_page_map["MUSIC_PLAYER"] = ui_bridge_register_page2("MUSIC_PLAYER", ui_music_player_screen_init_with_parent, 
+        ui_music_player_event_callback_register, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["MEDIA_PLAYER"] = ui_bridge_register_page2("MEDIA_PLAYER", ui_media_player_screen_init_with_parent, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+    s_page_map["PLAYER_INFO_SCREEN1"] = ui_bridge_register_page2("PLAYER_INFO_SCREEN1", ui_player_info_screen1_screen_init_with_parent, 
+        nullptr, NULL, NULL, NULL, NULL, NULL);
+
     s_page_map[UI_BRIDGE_PAGE_HOME]->prev = s_page_map["CULTIVATE_SCREEN"];
     s_page_map[UI_BRIDGE_PAGE_HOME]->next = s_page_map["POMODORO"];
     s_page_map[UI_BRIDGE_PAGE_HOME]->up = s_page_map["ECHOEAR_INFO"];
     s_page_map[UI_BRIDGE_PAGE_HOME]->down = s_page_map["TIME_SCREEN"];
 
-    s_page_map["CULTIVATE_SCREEN"]->prev = s_page_map["CUSTOM_SCREEN"];
+    s_page_map["CULTIVATE_SCREEN"]->prev = s_page_map["MUSIC_PLAYER"];
     s_page_map["CULTIVATE_SCREEN"]->next = s_page_map[UI_BRIDGE_PAGE_HOME];
     s_page_map["CULTIVATE_SCREEN"]->up = s_page_map["CULTIVATE_INFO"];
     s_page_map["CULTIVATE_SCREEN"]->down = nullptr;
+
+    s_page_map["MUSIC_PLAYER"]->prev = s_page_map["CUSTOM_SCREEN"];
+    s_page_map["MUSIC_PLAYER"]->next = s_page_map["CULTIVATE_SCREEN"];
+    s_page_map["MUSIC_PLAYER"]->up = s_page_map["PLAYER_INFO_SCREEN1"];
+    s_page_map["MUSIC_PLAYER"]->down = s_page_map["MEDIA_PLAYER"];
+
+    s_page_map["MEDIA_PLAYER"]->prev = nullptr;
+    s_page_map["MEDIA_PLAYER"]->next = nullptr;
+    s_page_map["MEDIA_PLAYER"]->up = s_page_map["MUSIC_PLAYER"];
+    s_page_map["MEDIA_PLAYER"]->down = nullptr;
+
+    s_page_map["PLAYER_INFO_SCREEN1"]->prev = nullptr;
+    s_page_map["PLAYER_INFO_SCREEN1"]->next = nullptr;
+    s_page_map["PLAYER_INFO_SCREEN1"]->up = nullptr;
+    s_page_map["PLAYER_INFO_SCREEN1"]->down = s_page_map["MUSIC_PLAYER"];
 
     s_page_map["ECHOEAR_INFO"]->prev = nullptr;
     s_page_map["ECHOEAR_INFO"]->next = nullptr;
@@ -170,7 +191,7 @@ void custom_ui_create(void)
     s_page_map["CSI_SCREEN"]->down = nullptr;
 
     s_page_map["ALARM_SCREEN"]->prev = s_page_map["POMODORO"];
-    s_page_map["ALARM_SCREEN"]->next = nullptr;
+    s_page_map["ALARM_SCREEN"]->next = s_page_map[PAGE_MUYU];
     s_page_map["ALARM_SCREEN"]->up = s_page_map["ALARM_INFO"];
     s_page_map["ALARM_SCREEN"]->down = s_page_map["ALARM_SWITCH"];
 
@@ -195,9 +216,15 @@ void custom_ui_create(void)
     s_page_map["CULTIVATE_INFO"]->down = s_page_map["CULTIVATE_SCREEN"];
 
     s_page_map["CUSTOM_SCREEN"]->prev = nullptr;
-    s_page_map["CUSTOM_SCREEN"]->next = s_page_map["CULTIVATE_SCREEN"];
+    s_page_map["CUSTOM_SCREEN"]->next = s_page_map["MUSIC_PLAYER"];
     s_page_map["CUSTOM_SCREEN"]->up = nullptr;
     s_page_map["CUSTOM_SCREEN"]->down = nullptr;
+
+    // 增加木鱼 page 到闹钟的下一个节点
+    s_page_map[PAGE_MUYU]->prev = s_page_map["ALARM_SCREEN"];
+    s_page_map[PAGE_MUYU]->next = nullptr;
+    s_page_map[PAGE_MUYU]->up = nullptr;
+    s_page_map[PAGE_MUYU]->down = nullptr;
 
     ui_bridge_set_page_switch_callback(custom_ui_page_switch_callback, NULL);
 }

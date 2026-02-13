@@ -28,6 +28,9 @@ extern "C" {
 #include "screens/ui_alarm_info_screen.h"
 #include "screens/ui_cultivate_info_screen.h"
 #include "screens/ui_echoear_info_screen.h"
+#include "screens/ui_music_player.h"
+#include "screens/ui_media_player.h"
+#include "screens/ui_player_info_screen1.h"
 
 #include "screens/ui_custom_screen.h"
 #include "screens/ui_cultivate_screen.h"
@@ -94,6 +97,13 @@ LV_IMG_DECLARE(ui_img_music_fill_png);
 LV_IMG_DECLARE(ui_img_vector1_png);
 LV_IMG_DECLARE(ui_img_chart_fill_png);
 
+LV_IMG_DECLARE(ui_img_muyu_white_png);
+LV_IMG_DECLARE(ui_img_group_62_png);
+LV_IMG_DECLARE(ui_img_group_64_png);
+LV_IMG_DECLARE(ui_img_group_70_png);
+LV_IMG_DECLARE(ui_img_group_71_png);
+LV_IMG_DECLARE(ui_img_group_72_png);
+LV_IMG_DECLARE(ui_img_group_73_png);
 // FONTS
 LV_FONT_DECLARE(ui_font_Sofia140);
 LV_FONT_DECLARE(ui_font_Sofia30);

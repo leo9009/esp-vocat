@@ -1,7 +1,7 @@
 #include "screens/ui_csi_linechart_Screen.h"
 #include "ui_events.h"
 
-static void ui_event_function_for_csi_linechart_Screen(lv_event_t * e)
+inline static void ui_event_function_for_csi_linechart_Screen(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     if (event_code == LV_EVENT_CLICKED) {

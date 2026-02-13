@@ -2,7 +2,7 @@
 
 
 // 进入日历页面时，通过点击非日历的区域回到活动日报页面
-static void ui_event_csi_date_cb(lv_event_t *e)
+inline static void ui_event_csi_date_cb(lv_event_t *e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
     if (event_code == LV_EVENT_CLICKED) {
