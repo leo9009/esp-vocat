@@ -8,11 +8,13 @@
 lv_obj_t * ui_media_player = NULL;
 lv_obj_t * ui_Image5 = NULL;
 lv_obj_t * ui_Image14 = NULL;
+lv_obj_t * ui_Arc1 = NULL;
 lv_obj_t * ui_Image15 = NULL;
 lv_obj_t * ui_Image16 = NULL;
 lv_obj_t * ui_Image17 = NULL;
 lv_obj_t * ui_Image18 = NULL;
-lv_obj_t * ui_Arc1 = NULL;
+lv_obj_t * ui_Button4 = NULL;
+lv_obj_t * ui_Button5 = NULL;
 // event funtions
 
 // build funtions
@@ -99,6 +101,44 @@ lv_obj_t * ui_media_player_screen_init(lv_obj_t *parent)
     lv_obj_remove_flag(ui_Image18, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
                        LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE);     /// Flags
 
+    ui_Button4 = lv_button_create(ui_media_player);
+    lv_obj_set_width(ui_Button4, 50);
+    lv_obj_set_height(ui_Button4, 50);
+    lv_obj_set_x(ui_Button4, -70);
+    lv_obj_set_y(ui_Button4, 60);
+    lv_obj_set_align(ui_Button4, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Button4, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_Button4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Button4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Button4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_image_recolor(ui_Button4, lv_color_hex(0x4040FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_image_recolor_opa(ui_Button4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Button4, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Button4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Button4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_side(ui_Button4, LV_BORDER_SIDE_NONE, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(ui_Button4, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(ui_Button4, 256, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Button5 = lv_button_create(ui_media_player);
+    lv_obj_set_width(ui_Button5, 50);
+    lv_obj_set_height(ui_Button5, 50);
+    lv_obj_set_x(ui_Button5, 70);
+    lv_obj_set_y(ui_Button5, 60);
+    lv_obj_set_align(ui_Button5, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Button5, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_remove_flag(ui_Button5, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Button5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Button5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_image_recolor(ui_Button5, lv_color_hex(0x4040FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_image_recolor_opa(ui_Button5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Button5, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Button5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_Button5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_side(ui_Button5, LV_BORDER_SIDE_NONE, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_color(ui_Button5, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_opa(ui_Button5, 256, LV_PART_MAIN | LV_STATE_DEFAULT);
+
     return ui_media_player;
 }
 
@@ -110,10 +150,12 @@ void ui_media_player_screen_destroy(void)
     ui_media_player = NULL;
     ui_Image5 = NULL;
     ui_Image14 = NULL;
+    ui_Arc1 = NULL;
     ui_Image15 = NULL;
     ui_Image16 = NULL;
     ui_Image17 = NULL;
     ui_Image18 = NULL;
-    ui_Arc1 = NULL;
+    ui_Button4 = NULL;
+    ui_Button5 = NULL;
 
 }

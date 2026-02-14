@@ -16,11 +16,13 @@ extern void ui_music_player_screen_destroy(void);
 extern lv_obj_t * ui_music_player;
 extern lv_obj_t * ui_Image3;
 extern lv_obj_t * ui_Image444;
+extern lv_obj_t * ui_Arc2;
 extern lv_obj_t * ui_Image7;
 extern lv_obj_t * ui_Image6;
 extern lv_obj_t * ui_Image8;
 extern lv_obj_t * ui_Image9;
-extern lv_obj_t * ui_Arc2;
+extern lv_obj_t * ui_Button2;
+extern lv_obj_t * ui_Button3;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_music_player;
 extern lv_obj_t * uic_Image444;

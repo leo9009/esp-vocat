@@ -60,8 +60,8 @@ inline void ui_music_player_event_callback_register(void)
 {
     lv_obj_add_event_cb(ui_Image8, ui_event_music_player_pic_click_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_add_event_cb(ui_Image9, ui_event_music_pause_pic_click_cb, LV_EVENT_CLICKED, NULL);
-    lv_obj_add_event_cb(ui_Image7, ui_event_music_pre_pic_click_cb, LV_EVENT_CLICKED, NULL);
-    lv_obj_add_event_cb(ui_Image6, ui_event_music_next_pic_click_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(ui_Button2, ui_event_music_pre_pic_click_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(ui_Button3, ui_event_music_next_pic_click_cb, LV_EVENT_CLICKED, NULL);
     // lv_obj_add_event_cb(ui_Arc2, ui_event_music_arc_value_change_cb, LV_EVENT_VALUE_CHANGED, NULL);
     lv_obj_add_event_cb(ui_Arc2, ui_event_music_arc_value_change_cb, LV_EVENT_RELEASED, NULL);
 }

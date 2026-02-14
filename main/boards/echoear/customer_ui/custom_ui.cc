@@ -136,7 +136,7 @@ void custom_ui_create(void)
     s_page_map["MUSIC_PLAYER"] = ui_bridge_register_page2("MUSIC_PLAYER", ui_music_player_screen_init_with_parent, 
         ui_music_player_event_callback_register, NULL, NULL, NULL, NULL, NULL);
     s_page_map["MEDIA_PLAYER"] = ui_bridge_register_page2("MEDIA_PLAYER", ui_media_player_screen_init_with_parent, 
-        nullptr, NULL, NULL, NULL, NULL, NULL);
+        ui_media_player_event_callback_register, NULL, NULL, NULL, NULL, NULL);
     s_page_map["PLAYER_INFO_SCREEN1"] = ui_bridge_register_page2("PLAYER_INFO_SCREEN1", ui_player_info_screen1_screen_init_with_parent, 
         nullptr, NULL, NULL, NULL, NULL, NULL);
 

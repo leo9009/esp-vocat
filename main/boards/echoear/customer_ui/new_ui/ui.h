@@ -104,6 +104,8 @@ LV_IMG_DECLARE(ui_img_group_70_png);
 LV_IMG_DECLARE(ui_img_group_71_png);
 LV_IMG_DECLARE(ui_img_group_72_png);
 LV_IMG_DECLARE(ui_img_group_73_png);
+LV_IMG_DECLARE(ui_img_bell_fill_png);
+
 // FONTS
 LV_FONT_DECLARE(ui_font_Sofia140);
 LV_FONT_DECLARE(ui_font_Sofia30);

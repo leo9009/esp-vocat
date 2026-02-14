@@ -10,18 +10,20 @@ lv_obj_t * uic_player_info_btn1;
 lv_obj_t * uic_player_info_label5;
 lv_obj_t * uic_player_info_panel4;
 lv_obj_t * uic_player_info_label4;
-lv_obj_t * uic_player_info_icon4;
 lv_obj_t * uic_player_info_title4;
 lv_obj_t * uic_player_info_panel3;
+lv_obj_t * uic_bell_Image4;
 lv_obj_t * uic_player_info_title3;
 lv_obj_t * uic_player_bg_panel1;
 lv_obj_t * ui_player_info_screen1 = NULL;
 lv_obj_t * ui_player_bg_panel1 = NULL;
 lv_obj_t * ui_player_info_title3 = NULL;
+lv_obj_t * ui_alarm_info_label4 = NULL;
+lv_obj_t * ui_bell_Image4 = NULL;
 lv_obj_t * ui_player_info_panel3 = NULL;
 lv_obj_t * ui_player_info_title4 = NULL;
-lv_obj_t * ui_player_info_icon4 = NULL;
 lv_obj_t * ui_player_info_label4 = NULL;
+lv_obj_t * ui_Image19 = NULL;
 lv_obj_t * ui_player_info_panel4 = NULL;
 lv_obj_t * ui_player_info_icon5 = NULL;
 lv_obj_t * ui_player_info_title5 = NULL;
@@ -64,6 +66,29 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_style_text_opa(ui_player_info_title3, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_player_info_title3, &ui_font_Heiti20New, LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    ui_alarm_info_label4 = lv_label_create(ui_player_bg_panel1);
+    lv_obj_set_width(ui_alarm_info_label4, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_alarm_info_label4, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_alarm_info_label4, -28);
+    lv_obj_set_y(ui_alarm_info_label4, -114);
+    lv_obj_set_align(ui_alarm_info_label4, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_alarm_info_label4,
+                      "动不起来只是大脑还没通电！\n让声音给你的意志力充个电~");
+    lv_obj_set_style_text_color(ui_alarm_info_label4, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_alarm_info_label4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_alarm_info_label4, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_bell_Image4 = lv_image_create(ui_player_bg_panel1);
+    lv_image_set_src(ui_bell_Image4, &ui_img_music_fill_png);
+    lv_obj_set_width(ui_bell_Image4, LV_SIZE_CONTENT);   /// 26
+    lv_obj_set_height(ui_bell_Image4, LV_SIZE_CONTENT);    /// 26
+    lv_obj_set_x(ui_bell_Image4, -42);
+    lv_obj_set_y(ui_bell_Image4, -160);
+    lv_obj_set_align(ui_bell_Image4, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_bell_Image4, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_bell_Image4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_bell_Image4, 80);
+
     ui_player_info_panel3 = lv_obj_create(ui_player_bg_panel1);
     lv_obj_set_width(ui_player_info_panel3, 274);
     lv_obj_set_height(ui_player_info_panel3, 119);
@@ -82,31 +107,33 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_x(ui_player_info_title4, -49);
     lv_obj_set_y(ui_player_info_title4, -34);
     lv_obj_set_align(ui_player_info_title4, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_player_info_title4, "R90睡眠法：");
+    lv_label_set_text(ui_player_info_title4, "听觉启动：");
     lv_obj_set_style_text_color(ui_player_info_title4, lv_color_hex(0xF6C333), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_player_info_title4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_player_info_title4, &ui_font_Heiti16New, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_player_info_icon4 = lv_image_create(ui_player_info_panel3);
-    lv_image_set_src(ui_player_info_icon4, &ui_img_yellow_heart_icon_png);
-    lv_obj_set_width(ui_player_info_icon4, LV_SIZE_CONTENT);   /// 24
-    lv_obj_set_height(ui_player_info_icon4, LV_SIZE_CONTENT);    /// 24
-    lv_obj_set_x(ui_player_info_icon4, -111);
-    lv_obj_set_y(ui_player_info_icon4, -34);
-    lv_obj_set_align(ui_player_info_icon4, LV_ALIGN_CENTER);
-    lv_obj_add_flag(ui_player_info_icon4, LV_OBJ_FLAG_CLICKABLE);     /// Flags
-    lv_obj_remove_flag(ui_player_info_icon4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_player_info_label4 = lv_label_create(ui_player_info_panel3);
     lv_obj_set_width(ui_player_info_label4, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_player_info_label4, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_player_info_label4, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_player_info_label4, "                                 人类的听觉");
+    lv_label_set_text(ui_player_info_label4,
+                      "                         自律需要一个“火\n药引子”！声音能直接挠到大脑的\n运动区，破解你想动却动不起来的\n魔咒！");
     lv_obj_set_style_text_color(ui_player_info_label4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_player_info_label4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_letter_space(ui_player_info_label4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_line_space(ui_player_info_label4, 4, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_player_info_label4, &ui_font_Heiti16medium, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Image19 = lv_image_create(ui_player_info_panel3);
+    lv_image_set_src(ui_Image19, &ui_img_bell_fill_png);
+    lv_obj_set_width(ui_Image19, LV_SIZE_CONTENT);   /// 24
+    lv_obj_set_height(ui_Image19, LV_SIZE_CONTENT);    /// 24
+    lv_obj_set_x(ui_Image19, -111);
+    lv_obj_set_y(ui_Image19, -34);
+    lv_obj_set_align(ui_Image19, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Image19, LV_OBJ_FLAG_CLICKABLE);     /// Flags
+    lv_obj_remove_flag(ui_Image19, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_image_set_scale(ui_Image19, 64);
 
     ui_player_info_panel4 = lv_obj_create(ui_player_bg_panel1);
     lv_obj_set_width(ui_player_info_panel4, 274);
@@ -148,7 +175,8 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_x(ui_player_info_label5, -1);
     lv_obj_set_y(ui_player_info_label5, -1);
     lv_obj_set_align(ui_player_info_label5, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_player_info_label5, "                  定好");
+    lv_label_set_text(ui_player_info_label5,
+                      "                  开始拖延的时候就播放\n音乐或者新闻吧，能让你像本喵发\n现激光点一样，嗖一下就冲出去。");
     lv_obj_set_style_text_color(ui_player_info_label5, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_player_info_label5, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_letter_space(ui_player_info_label5, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -171,16 +199,17 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_x(ui_player_info_cite1, 29);
     lv_obj_set_y(ui_player_info_cite1, 199);
     lv_obj_set_align(ui_player_info_cite1, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_player_info_cite1, "From: 《睡眠》(Nick Littlehales)");
+    lv_label_set_text(ui_player_info_cite1,
+                      "From: ①《原子习惯》(Nick Littlehales)\n        ②《大脑迷恋音乐》(Daniel Levitin)");
     lv_obj_set_style_text_color(ui_player_info_cite1, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_player_info_cite1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_player_info_cite1, &ui_font_Heiti12medium, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     uic_player_bg_panel1 = ui_player_bg_panel1;
     uic_player_info_title3 = ui_player_info_title3;
+    uic_bell_Image4 = ui_bell_Image4;
     uic_player_info_panel3 = ui_player_info_panel3;
     uic_player_info_title4 = ui_player_info_title4;
-    uic_player_info_icon4 = ui_player_info_icon4;
     uic_player_info_label4 = ui_player_info_label4;
     uic_player_info_panel4 = ui_player_info_panel4;
     uic_player_info_label5 = ui_player_info_label5;
@@ -200,14 +229,16 @@ void ui_player_info_screen1_screen_destroy(void)
     ui_player_bg_panel1 = NULL;
     uic_player_info_title3 = NULL;
     ui_player_info_title3 = NULL;
+    ui_alarm_info_label4 = NULL;
+    uic_bell_Image4 = NULL;
+    ui_bell_Image4 = NULL;
     uic_player_info_panel3 = NULL;
     ui_player_info_panel3 = NULL;
     uic_player_info_title4 = NULL;
     ui_player_info_title4 = NULL;
-    uic_player_info_icon4 = NULL;
-    ui_player_info_icon4 = NULL;
     uic_player_info_label4 = NULL;
     ui_player_info_label4 = NULL;
+    ui_Image19 = NULL;
     uic_player_info_panel4 = NULL;
     ui_player_info_panel4 = NULL;
     ui_player_info_icon5 = NULL;

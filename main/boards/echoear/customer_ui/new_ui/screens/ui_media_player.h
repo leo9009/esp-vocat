@@ -16,11 +16,13 @@ extern void ui_media_player_screen_destroy(void);
 extern lv_obj_t * ui_media_player;
 extern lv_obj_t * ui_Image5;
 extern lv_obj_t * ui_Image14;
+extern lv_obj_t * ui_Arc1;
 extern lv_obj_t * ui_Image15;
 extern lv_obj_t * ui_Image16;
 extern lv_obj_t * ui_Image17;
 extern lv_obj_t * ui_Image18;
-extern lv_obj_t * ui_Arc1;
+extern lv_obj_t * ui_Button4;
+extern lv_obj_t * ui_Button5;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus

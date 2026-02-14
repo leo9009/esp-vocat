@@ -48,6 +48,7 @@ SET(SOURCES screens/ui_Time_Screen.c
     images/ui_img_group_71_png.c
     images/ui_img_group_72_png.c
     images/ui_img_group_73_png.c
+    images/ui_img_bell_fill_png.c
     fonts/ui_font_Heiti14.c
     fonts/ui_font_Heiti16.c
     fonts/ui_font_Heiti18.c
