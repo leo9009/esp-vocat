@@ -5,6 +5,7 @@
 
 #include "../ui.h"
 #include <string.h>
+#include "screens_helpers/ui_pomodoro_screen_helper.h"
 
 lv_obj_t * ui_pomodoro_screen1 = NULL;
 lv_obj_t * ui_pomodoro_time_label1 = NULL;
@@ -37,7 +38,7 @@ static int16_t finished_period = 0;
 static char g_target_page[32];  // 最多 31 个字符 + 1 个 '\0'
 static bool pause_state = false;
 
-#define POMODORO_INTERVAL_MS 1000
+#define POMODORO_INTERVAL_MS 50
 // event funtions
 static void state_change_screens(){
     switch(pomodoro_state) {
@@ -137,6 +138,7 @@ static void pomodoro1_timer_cb(lv_timer_t *timer)
                 break;
             case 1:
                 finished_period++;
+                ui_event_pomodoro_add_fish_and_friendship();
                 pomodoro_state = 2;
                 pomodoro_max_time = POMODORO1_TIME_2;
                 pomodoro_time = pomodoro_max_time;

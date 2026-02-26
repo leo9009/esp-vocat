@@ -71,6 +71,7 @@ SET(SOURCES screens/ui_Time_Screen.c
     screens_helpers/ui_csi_screen_helper.hpp
     screens_helpers/ui_csi_linechart_Screen_helper.hpp
     screens_helpers/ui_alarm_screen_helper.cpp
+    screens_helpers/ui_pomodoro_screen_helper.cpp
     )
 
 add_library(ui ${SOURCES})

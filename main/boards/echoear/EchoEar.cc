@@ -270,6 +270,16 @@ void EspS3Cat::InitializeTouchSensor()
     }
 }
 
+void EspS3Cat::InitializeLedControl()
+{
+    led_control_ = new LedControl();
+    if (!led_control_->Init()) {
+        ESP_LOGE(TAG, "Failed to initialize led control");
+        delete led_control_;
+        led_control_ = nullptr;
+    }
+}
+
 EspS3Cat::EspS3Cat() : boot_button_(BOOT_BUTTON_GPIO)
 {
     ESP_LOGI(TAG, "EchoEar PCB Version: %d", SELECT_BOARD);
@@ -281,6 +291,7 @@ EspS3Cat::EspS3Cat() : boot_button_(BOOT_BUTTON_GPIO)
     InitializeButtons();
     InitializeCst816sTouchPad();
     InitializeTouchSensor();
+    InitializeLedControl();
 
     // Initialize modules
     base_control_ = new BaseControl(this);

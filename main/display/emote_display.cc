@@ -30,6 +30,9 @@
 #include "echo_base_control.h"
 #include "expression_emote.h"
 #include "ui_bridge.h"
+#include "EchoEar.h"
+#include "boards/echoear/led_control.h"
+#include "boards/echoear/customer_ui/new_ui/screens_helpers/ui_cultivate_screen_helper.hpp"
 
 LV_FONT_DECLARE(BUILTIN_TEXT_FONT);
 
@@ -195,14 +198,34 @@ void EmoteDisplay::SetStatus(const char* const status)
 {
     ESP_LOGI(TAG, "SetStatus: %s", status);
     if (emote_handle_ && status && strlen(status) > 0) {
+        auto& board = static_cast<EspS3Cat&>(Board::GetInstance());
+        LedControl* led_control = board.GetLedControl();
+
         if (std::strcmp(status, Lang::Strings::LISTENING) == 0) {
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_LISTEN, NULL);
+            if (led_control != nullptr) {
+                led_control->SetLed(BLINK_WIFI_CONNECTED);
+            }
         } else if (std::strcmp(status, Lang::Strings::STANDBY) == 0) {
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_IDLE, NULL);
+            if (led_control != nullptr) {
+                led_control->OffLed();
+            }
         } else if (std::strcmp(status, Lang::Strings::SPEAKING) == 0) {
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_SPEAK, NULL);
+            if (led_control != nullptr) {
+                led_control->SetLed(BLINK_DEVELOP_MODE);
+            }
+
+            // 增加聊天提升亲密度的功能
+            FriendShipManager& friend_ship_manager = FriendShipManager::GetInstance();
+            friend_ship_manager.AddFriendshipForChat();
+
         } else if (std::strcmp(status, Lang::Strings::ERROR) == 0) {
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_SET, NULL);
+            if (led_control != nullptr) {
+                led_control->OffLed();
+            }
         }
     }
 }

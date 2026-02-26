@@ -8,6 +8,7 @@ extern "C" {
 
 void alarm_audio_play_media(alarm_play_media_type_t media_type);
 void alarm_audio_play(alarm_notify_type_t type);
+void alarm_event_add_fridenship(void);
 
 /**
  * @brief Show sleep timer page with specified end time

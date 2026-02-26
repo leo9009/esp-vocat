@@ -13,6 +13,7 @@
 #include "ui_bridge.h"
 #include "new_ui/screens_helpers/event_register.hpp"
 #include "new_ui/screens/ui_custom_screen.h"
+#include "new_ui/screens_helpers/ui_cultivate_screen_helper.hpp"
 #include "file_loader.h"
 
 #define TAG "custom_ui"
@@ -131,7 +132,7 @@ void custom_ui_create(void)
     s_page_map["CUSTOM_SCREEN"] = ui_bridge_register_page2("CUSTOM_SCREEN", ui_custom_screen_screen_init, 
         nullptr, NULL, NULL, NULL, NULL, NULL);
     s_page_map["CULTIVATE_SCREEN"] = ui_bridge_register_page2("CULTIVATE_SCREEN", ui_cultivate_screen_screen_init, 
-        nullptr, NULL, NULL, NULL, NULL, NULL);
+        ui_cultivate_screen_event_callback_register, NULL, NULL, NULL, NULL, NULL);
 
     s_page_map["MUSIC_PLAYER"] = ui_bridge_register_page2("MUSIC_PLAYER", ui_music_player_screen_init_with_parent, 
         ui_music_player_event_callback_register, NULL, NULL, NULL, NULL, NULL);

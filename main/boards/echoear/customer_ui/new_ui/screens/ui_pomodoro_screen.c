@@ -5,6 +5,7 @@
 
 #include "../ui.h"
 #include <string.h>
+#include "screens_helpers/ui_pomodoro_screen_helper.h"
 
 lv_obj_t * ui_pomodoro_screen = NULL;
 lv_obj_t * ui_pomodoro_time_label = NULL;
@@ -38,7 +39,8 @@ static int16_t finished_period = 0;
 static char g_target_page[32];  // 最多 31 个字符 + 1 个 '\0'
 static bool pause_state = false;
 
-#define POMODORO_INTERVAL_MS 1000
+// 定时器的到时时间，每秒刷新一次
+#define POMODORO_INTERVAL_MS 50
 
 static void state_change_screens(){
     switch(pomodoro_state) {
@@ -166,6 +168,8 @@ static void pomodoro_timer_cb(lv_timer_t *timer)
                 break;
             case 1:
                 finished_period++;
+                // 当完成一个周期时，并且是进入到休息状态，才是完成了一个专注番茄钟
+                ui_event_pomodoro_add_fish_and_friendship();
                 if (finished_period % 4 == 0) {
                     pomodoro_state = 3;
                     pomodoro_max_time = POMODORO_TIME_3;

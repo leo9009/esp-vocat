@@ -12,6 +12,7 @@
 #include "audio_analysis.h"
 #include "touch_sensor.h"
 #include <functional>
+#include "led_control.h"
 
 class EspS3Cat : public WifiBoard {
 public:
@@ -33,6 +34,11 @@ public:
         return base_control_;
     }
 
+    LedControl* GetLedControl()
+    {
+        return led_control_;
+    }
+
 private:
     i2c_master_bus_handle_t i2c_bus_;
     Cst816sTouch* cst816s_touch_ = nullptr;
@@ -44,6 +50,7 @@ private:
     BaseControl* base_control_;
     AudioAnalysis* audio_analysis_;
     TouchSensor* touch_sensor_;
+    LedControl* led_control_;
 
     void InitializeI2c();
     void InitializeSpi();
@@ -54,6 +61,7 @@ private:
     void InitializeTouchSensor();
     void InitializePower();
     // void create_control_ui();
+    void InitializeLedControl();
 };
 
 #endif // ECHOEAR_H

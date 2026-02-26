@@ -87,7 +87,7 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_align(ui_bell_Image4, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_bell_Image4, LV_OBJ_FLAG_CLICKABLE);     /// Flags
     lv_obj_remove_flag(ui_bell_Image4, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_image_set_scale(ui_bell_Image4, 80);
+    lv_image_set_scale(ui_bell_Image4, 64);
 
     ui_player_info_panel3 = lv_obj_create(ui_player_bg_panel1);
     lv_obj_set_width(ui_player_info_panel3, 274);
@@ -117,7 +117,7 @@ lv_obj_t * ui_player_info_screen1_screen_init(lv_obj_t *parent)
     lv_obj_set_height(ui_player_info_label4, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_player_info_label4, LV_ALIGN_CENTER);
     lv_label_set_text(ui_player_info_label4,
-                      "                         自律需要一个“火\n药引子”！声音能直接挠到大脑的\n运动区，破解你想动却动不起来的\n魔咒！");
+                      "                           自律需要一个“火\n药引子”！声音能直接挠到大脑的\n运动区，破解你想动却动不起来的\n魔咒！");
     lv_obj_set_style_text_color(ui_player_info_label4, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_player_info_label4, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_letter_space(ui_player_info_label4, 0, LV_PART_MAIN | LV_STATE_DEFAULT);

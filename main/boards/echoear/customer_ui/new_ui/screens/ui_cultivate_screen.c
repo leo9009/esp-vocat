@@ -30,6 +30,9 @@ lv_obj_t * ui_cultivate_screen_screen_init(lv_obj_t * parent)
     lv_obj_set_width(ui_cultivate_arc, 330);
     lv_obj_set_height(ui_cultivate_arc, 330);
     lv_obj_set_align(ui_cultivate_arc, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_cultivate_arc,
+                       LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+                       LV_OBJ_FLAG_SNAPPABLE);     /// Flags
     lv_arc_set_range(ui_cultivate_arc, 0, 300);
     lv_arc_set_value(ui_cultivate_arc, 100);
     lv_arc_set_bg_angles(ui_cultivate_arc, 0, 360);

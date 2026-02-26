@@ -18,6 +18,7 @@
 #include "display/display.h"
 #include "assets/lang_config.h"
 #include "application.h"
+#include "customer_ui/new_ui/screens_helpers/ui_cultivate_screen_helper.hpp"
 extern "C" { // temporary solution for eliminate compilation errors
 #include "touch_slider_sensor.h"
 }
@@ -67,6 +68,10 @@ static void touch_btn_event_cb(void *button_handle, void *usr_data)
 
         if (press_down_count >= PRESS_DOWN_TRIGGER_COUNT) {
             ESP_LOGI(TAG, "Triple PRESS_DOWN detected!");
+
+            // 增加摸猫头提升亲密度的功能
+            FriendShipManager& friend_ship_manager = FriendShipManager::GetInstance();
+            friend_ship_manager.AddFriendshipForTouchHead();
 
             // 摸猫头的语音功能
             auto &app = Application::GetInstance();

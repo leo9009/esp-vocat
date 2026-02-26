@@ -204,6 +204,8 @@ static void alarm_notify_sleep_remind_button_cb(lv_event_t *e)
 static void alarm_notify_wakeup_know_button_cb(lv_event_t *e)
 {
     alarm_notify_close(ALARM_NOTIFY_WAKE);
+    // 关闭了唤醒的闹钟提醒，增加友情值
+    alarm_event_add_fridenship();
 
     if (s_notify_reminder_timer) {
         lv_timer_del(s_notify_reminder_timer);

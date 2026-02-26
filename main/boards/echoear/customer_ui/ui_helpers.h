@@ -6,11 +6,11 @@
 #ifndef _COMPASS_UI_HELPERS_H
 #define _COMPASS_UI_HELPERS_H
 
+#include "custom_ui.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "custom_ui.h"
 
 #define _UI_TEMPORARY_STRING_BUFFER_SIZE 32
 #define _UI_BAR_PROPERTY_VALUE 0

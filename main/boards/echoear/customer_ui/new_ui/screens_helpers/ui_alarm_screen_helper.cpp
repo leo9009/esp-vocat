@@ -6,10 +6,13 @@
 #include "assets/lang_config.h"
 #include "file_loader.h"
 #include "ui_bridge.h"
+#include "ui_cultivate_screen_helper.hpp"
 
 static const char *WakeWord_Weather = "今天天气怎么样";
 static const char *WakeWord_Music = "直接播放一小段音乐";
 static const char *WakeWord_News = "直接播放一小段新闻";
+
+static const uint16_t FRIENDSHIP_COUNT_ADD = 5;
 
 extern "C" void alarm_audio_play_media(alarm_play_media_type_t media_type)
 {
@@ -119,4 +122,10 @@ extern "C" void alarm_start_sleep_for_mcp_callback(int32_t end_hour, int32_t end
     alarm_state_write(&g_alarm_state);
 
     ui_bridge_switch_page("ALARM_SCREEN");
+}
+
+extern "C" void alarm_event_add_fridenship(void)
+{
+    FriendShipManager& friend_ship_manager = FriendShipManager::GetInstance();
+    friend_ship_manager.AddFriendshipForWakeup();
 }
