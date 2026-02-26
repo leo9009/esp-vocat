@@ -5,6 +5,7 @@
 #include "screens/ui_cultivate_screen.h"
 #include "esp_log.h"
 #include "ui_helpers.h"
+#include <cstdint>
 #include <nvs_flash.h>
 #include <string>
 #include <time.h>
@@ -30,6 +31,20 @@ static const uint16_t WAKEUP_FRIENDSHIP_ONCE_ADD = 5;
 static const uint16_t FISH_FRIENDSHIP_COUNT_ADD = 5;
 static const uint16_t TOUCHHEAD_FRIENDSHIP_ONCE_ADD = 2;
 static const uint16_t CHAT_FRIENDSHIP_ONCE_ADD = 1;
+
+static const uint16_t FRIENDSHIP_REDUCE_BY_DAY_STAGE_1 = 10;
+static const uint16_t FRIENDSHIP_REDUCE_BY_DAY_STAGE_2 = 5;
+static const float FRIENDSHIP_MAINTAIN_BY_WEEK_RATE = 0.85;
+
+enum class WeekDay {
+    Sunday = 0,
+    Monday = 1,
+    Tuesday = 2,
+    Wednesday = 3,
+    Thursday = 4,
+    Friday = 5,
+    Saturday = 6
+};
 
 class FriendShipManager
 {
@@ -209,6 +224,66 @@ public:
         }
     }
 
+    // 不能放到构造函数里面，因为是单例，如果长期未关机，则无法刷新，应当放在养成页面加载时检查
+    void ReduceFriendshipByDay()
+    {
+        std::string system_date = getCurrentDateFromSystem();
+        if (!current_date.contains(system_date)) {
+            // 如果不是同一天，说明是当天第一次加载养成页面
+            if (obtain_fish_value <= 0) {
+                // 没有获取鱼干
+                if (wakeup_friendship_value == 0 && touchhead_friendship_value == 0 && chat_friendship_value == 0) {
+                    // 没有按下闹钟，没有摸头，没有聊天
+                    ESP_LOGI("FriendShipManager", "no press alarm, touch head and chat, reduce friendship by 10");
+                    int16_t new_friendship_value = friendship_value - FRIENDSHIP_REDUCE_BY_DAY_STAGE_1;
+                    SetFriendShipValue(new_friendship_value > 0 ? (uint16_t)new_friendship_value : 0);
+                } else {
+                    ESP_LOGI("FriendShipManager", "press alarm or touch head or chat, reduce friendship by 5");
+                    int16_t new_friendship_value = friendship_value - FRIENDSHIP_REDUCE_BY_DAY_STAGE_2;
+                    SetFriendShipValue(new_friendship_value > 0 ? (uint16_t)new_friendship_value : 0);
+                }
+            }
+            else {
+                // 获取了鱼干
+                ESP_LOGI("FriendShipManager", "get fish, no need to reduce friendship by day");
+            }
+            // 如果日期不同，则意味着是当天第一次加载养成页面，需要重置config值
+            ResetFriendshipConfigAndSaveToNVS();
+        }
+        else {
+            // 是同一天，说明是当天第二次加载养成页面
+            ESP_LOGI("FriendShipManager", "the same day, no need to reduce friendship by day");
+        }
+    }
+
+    void ReduceFriendshipByWeek()
+    {
+        WeekDay current_week = getCurrentWeekFromSystem();
+        std::string system_date = getCurrentDateFromSystem();
+        
+        //测试代码，周一衰减一次15%的亲密度，后续需要删除
+        // WeekDay current_week = WeekDay::Monday;
+        // std::string system_date = "2026-02-24";
+
+        if (current_week == WeekDay::Monday) {
+            // 如果是周一，需要检查是否需要衰减一次15%的亲密度(每周衰减一次)
+            ESP_LOGI("FriendShipManager", "Monday, need to check friendship value by week");
+            
+            if (current_date.contains(system_date)) {
+                // 如果日期相同，意味着这是周一这天第二次加载养成页面，不需要衰减一次15%的亲密度
+                ESP_LOGI("FriendShipManager", "the same Monday, no need to reduce friendship by week");
+            } else {
+                // 如果日期不同，意味着这是周一这天第一次加载养成页面，需要衰减一次15%的亲密度，且不重置config的值
+                uint16_t before_friendship_value = friendship_value;
+                uint16_t new_friendship_value = (uint16_t)(friendship_value * FRIENDSHIP_MAINTAIN_BY_WEEK_RATE);
+                SetFriendShipValue(new_friendship_value);
+                ESP_LOGI("FriendShipManager", "reduce friendship by week, before is %d, update to %d", before_friendship_value, new_friendship_value);
+            }
+        }else{
+            ESP_LOGI("FriendShipManager", "not Monday, no need to reduce friendship by week");
+        }
+    }
+
 private:
     FriendShipManager()
     {
@@ -234,8 +309,14 @@ private:
         nvs_close(nvs_handle);
 
         // TODO: 下面这一行为临时测试代码，后续需要删除
-        ResetFriendshipConfigAndSaveToNVS();
+        // ResetFriendshipConfigAndSaveToNVS();
+
         LoadFriendshipConfigFromNVS();
+
+        // 测试代码，后续需要删除
+        // SetFriendShipValue(200);
+        // current_date = "2026-02-23";
+        // obtain_fish_value = 0;
     };
 
     ~FriendShipManager() {};
@@ -307,6 +388,17 @@ private:
         // 格式化当前日期为 "YYYY-MM-DD"
         std::string current_date = std::to_string(current_year) + "-" + std::to_string(current_month) + "-" + std::to_string(current_day);
         return current_date;
+    }
+
+    WeekDay getCurrentWeekFromSystem(void)
+    {
+        time_t now = time(NULL);
+        struct tm tm_now;
+        localtime_r(&now, &tm_now);
+        
+        // tm_wday: Sunday=0, Monday=1, Tuesday=2, Wednesday=3, Thursday=4, Friday=5, Saturday=6
+        int current_week = tm_now.tm_wday;
+        return static_cast<WeekDay>(current_week);
     }
 
     void LoadFriendshipConfigFromNVS(void)
@@ -492,6 +584,11 @@ inline static void ui_cultivate_screen_event_callback_register(void)
     // friend_ship_manager.SetFriendShipValue(280);
     // friend_ship_manager.IncrementFriendShipValue();
     // friend_ship_manager.SetFishValue(100);
+
+    // 每周衰减一次亲密度，因为这个函数不修改config的值，所以必须放在每天衰减检查的前面
+    friend_ship_manager.ReduceFriendshipByWeek();
+    // 检查是否需要减少亲密度，单例模式, 应当在养成页面加载时检查
+    friend_ship_manager.ReduceFriendshipByDay();
 
     ui_cultivate_set_friendship_value(friend_ship_manager.GetFriendShipValue());
     ui_cuitivate_set_fish_value(friend_ship_manager.GetFishValue());
