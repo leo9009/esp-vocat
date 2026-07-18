@@ -18,26 +18,22 @@ Charge::~Charge()
 
 void Charge::Printcharge()
 {
-    return;
     ReadRegs(0x08, read_buffer_, 2);
     ReadRegs(0x0c, read_buffer_ + 2, 2);
 
-    // Read temperature if sensor is available
-    if (temp_sensor != NULL) {
-        float temperature = 0.0f;
-        esp_err_t ret = temperature_sensor_get_celsius(temp_sensor, &temperature);
-        if (ret == ESP_OK) {
-            // Temperature read successfully, can be used if needed
-            (void)temperature;
-        }
-    }
+    voltage_ = static_cast<uint16_t>(read_buffer_[1] << 8 | read_buffer_[0]);
+    current_ = static_cast<int16_t>(read_buffer_[3] << 8 | read_buffer_[2]);
 
-    int16_t voltage = static_cast<uint16_t>(read_buffer_[1] << 8 | read_buffer_[0]);
-    int16_t current = static_cast<int16_t>(read_buffer_[3] << 8 | read_buffer_[2]);
+    ESP_LOGD("charge", "voltage=%d mV, current=%d mA, battery=%d%%",
+             voltage_, current_, GetBatteryLevel());
+}
 
-    // Use the variables to avoid warnings (can be removed if actual implementation uses them)
-    (void)voltage;
-    (void)current;
+int Charge::GetBatteryLevel() const
+{
+    int v = voltage_;
+    if (v <= 3200) return 0;
+    if (v >= 4100) return 100;
+    return (v - 3200) * 100 / (4100 - 3200);
 }
 
 void Charge::TaskFunction(void *pvParameters)

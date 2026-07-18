@@ -328,6 +328,8 @@ static void ui_bridge_base_container_event_cb(lv_event_t *e)
 }
 
 /* Public API implementation */
+
+/* Public API implementation */
 void ui_bridge_init(Display *display)
 {
     /* Cache display pointer */

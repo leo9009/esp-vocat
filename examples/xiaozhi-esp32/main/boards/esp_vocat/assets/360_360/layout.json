@@ -30,15 +30,15 @@
     "type": "image",
     "name": "charge_icon",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": -72,
-    "y": 48
+    "x": 2,
+    "y": -5
   },
   {
     "type": "label",
     "name": "battery_label",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": -102,
-    "y": 51,
+    "x": 0,
+    "y": 8,
     "width": 30,
     "height": 20,
     "label": {

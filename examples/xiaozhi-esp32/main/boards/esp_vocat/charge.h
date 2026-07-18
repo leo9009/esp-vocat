@@ -13,8 +13,15 @@ public:
     void Printcharge();
     static void TaskFunction(void *pvParameters);
 
+    int GetVoltage() const { return voltage_; }
+    int GetCurrent() const { return current_; }
+    bool IsCharging() const { return current_ > 0; }
+    int GetBatteryLevel() const;
+
 private:
     uint8_t* read_buffer_ = nullptr;
+    int16_t voltage_ = 0;  // millivolts
+    int16_t current_ = 0;  // milliamps (positive = charging)
 };
 
 #endif // CHARGE_H

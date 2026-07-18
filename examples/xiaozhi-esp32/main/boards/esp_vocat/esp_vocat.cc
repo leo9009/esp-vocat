@@ -378,6 +378,15 @@ Backlight* EspS3Cat::GetBacklight()
     return backlight_;
 }
 
+bool EspS3Cat::GetBatteryLevel(int &level, bool& charging, bool& discharging)
+{
+    if (!charge_ || charge_->GetVoltage() == 0) return false;
+    level = charge_->GetBatteryLevel();
+    charging = charge_->IsCharging();
+    discharging = !charging;
+    return true;
+}
+
 void EspS3Cat::SetAfeDataProcessCallback(std::function<void(const int16_t* audio_data, size_t total_bytes)> callback)
 {
     (void)callback;  // Unused, processing is done in AudioAnalysis
