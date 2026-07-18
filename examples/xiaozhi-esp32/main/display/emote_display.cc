@@ -230,31 +230,50 @@ void EmoteDisplay::UpdateStatusBar(bool update_all)
         return;
     }
 
-    /* Directly set battery_label and charge_icon without touching status_icon */
+    gfx_obj_t *bat_icon = emote_get_obj_by_name(emote_handle_, "battery_icon");
+    gfx_obj_t *chg_icon = emote_get_obj_by_name(emote_handle_, "charge_icon");
     gfx_obj_t *label = emote_get_obj_by_name(emote_handle_, "battery_label");
-    gfx_obj_t *icon = emote_get_obj_by_name(emote_handle_, "charge_icon");
 
     emote_lock(emote_handle_);
 
-    if (label) {
-        char text[16];
-        snprintf(text, sizeof(text), "%d", battery_level);
-        gfx_label_set_text(label, text);
-        gfx_obj_set_visible(label, true);
-    }
-
-    if (icon) {
+    /* battery_icon: always show battery_bg */
+    if (bat_icon) {
         icon_data_t *icon_data = nullptr;
-        const char *icon_name = charging ? "battery_charge" : "battery_bg";
-        if (emote_get_icon_data_by_name(emote_handle_, icon_name, &icon_data) == ESP_OK
+        if (emote_get_icon_data_by_name(emote_handle_, "battery_bg", &icon_data) == ESP_OK
             && icon_data && icon_data->data && icon_data->size > sizeof(gfx_image_header_t)) {
             static gfx_image_dsc_t bat_dsc;
             memcpy(&bat_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
             bat_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
             bat_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
-            gfx_img_set_src(icon, &bat_dsc);
+            gfx_img_set_src(bat_icon, &bat_dsc);
         }
-        gfx_obj_set_visible(icon, true);
+        gfx_obj_set_visible(bat_icon, true);
+    }
+
+    /* charge_icon: only visible when charging */
+    if (chg_icon) {
+        if (charging) {
+            icon_data_t *icon_data = nullptr;
+            if (emote_get_icon_data_by_name(emote_handle_, "battery_charge", &icon_data) == ESP_OK
+                && icon_data && icon_data->data && icon_data->size > sizeof(gfx_image_header_t)) {
+                static gfx_image_dsc_t chg_dsc;
+                memcpy(&chg_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
+                chg_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
+                chg_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
+                gfx_img_set_src(chg_icon, &chg_dsc);
+            }
+            gfx_obj_set_visible(chg_icon, true);
+        } else {
+            gfx_obj_set_visible(chg_icon, false);
+        }
+    }
+
+    /* battery_label: always show percentage */
+    if (label) {
+        char text[16];
+        snprintf(text, sizeof(text), "%d", battery_level);
+        gfx_label_set_text(label, text);
+        gfx_obj_set_visible(label, true);
     }
 
     emote_unlock(emote_handle_);

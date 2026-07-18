@@ -28,9 +28,16 @@
   },
   {
     "type": "image",
+    "name": "battery_icon",
+    "align": "GFX_ALIGN_TOP_MID",
+    "x": -15,
+    "y": -5
+  },
+  {
+    "type": "image",
     "name": "charge_icon",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": 2,
+    "x": 15,
     "y": -5
   },
   {
