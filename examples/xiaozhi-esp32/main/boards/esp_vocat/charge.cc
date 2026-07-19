@@ -24,7 +24,7 @@ void Charge::Printcharge()
     voltage_ = static_cast<uint16_t>(read_buffer_[1] << 8 | read_buffer_[0]);
     current_ = static_cast<int16_t>(read_buffer_[3] << 8 | read_buffer_[2]);
 
-    ESP_LOGD("charge", "voltage=%d mV, current=%d mA, battery=%d%%",
+    ESP_LOGI("charge", "voltage=%d mV, current=%d mA, battery=%d%%",
              voltage_, current_, GetBatteryLevel());
 }
 

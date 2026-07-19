@@ -230,14 +230,14 @@ void EmoteDisplay::UpdateStatusBar(bool update_all)
         return;
     }
 
-    gfx_obj_t *bat_icon = emote_get_obj_by_name(emote_handle_, "battery_icon");
     gfx_obj_t *chg_icon = emote_get_obj_by_name(emote_handle_, "charge_icon");
+    gfx_obj_t *status_icon = emote_get_obj_by_name(emote_handle_, "status_icon");
     gfx_obj_t *label = emote_get_obj_by_name(emote_handle_, "battery_label");
 
     emote_lock(emote_handle_);
 
-    /* battery_icon: always show battery_bg */
-    if (bat_icon) {
+    /* charge_icon: always show battery_bg (battery background) */
+    if (chg_icon) {
         icon_data_t *icon_data = nullptr;
         if (emote_get_icon_data_by_name(emote_handle_, "battery_bg", &icon_data) == ESP_OK
             && icon_data && icon_data->data && icon_data->size > sizeof(gfx_image_header_t)) {
@@ -245,13 +245,13 @@ void EmoteDisplay::UpdateStatusBar(bool update_all)
             memcpy(&bat_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
             bat_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
             bat_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
-            gfx_img_set_src(bat_icon, &bat_dsc);
+            gfx_img_set_src(chg_icon, &bat_dsc);
         }
-        gfx_obj_set_visible(bat_icon, true);
+        gfx_obj_set_visible(chg_icon, true);
     }
 
-    /* charge_icon: only visible when charging */
-    if (chg_icon) {
+    /* status_icon: show battery_charge when charging, hide otherwise */
+    if (status_icon) {
         if (charging) {
             icon_data_t *icon_data = nullptr;
             if (emote_get_icon_data_by_name(emote_handle_, "battery_charge", &icon_data) == ESP_OK
@@ -260,11 +260,11 @@ void EmoteDisplay::UpdateStatusBar(bool update_all)
                 memcpy(&chg_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
                 chg_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
                 chg_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
-                gfx_img_set_src(chg_icon, &chg_dsc);
+                gfx_img_set_src(status_icon, &chg_dsc);
             }
-            gfx_obj_set_visible(chg_icon, true);
+            gfx_obj_set_visible(status_icon, true);
         } else {
-            gfx_obj_set_visible(chg_icon, false);
+            gfx_obj_set_visible(status_icon, false);
         }
     }
 
