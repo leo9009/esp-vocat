@@ -198,12 +198,16 @@ void EmoteDisplay::SetStatus(const char* const status)
     ESP_LOGI(TAG, "SetStatus: %s", status);
     if (emote_handle_ && status && strlen(status) > 0) {
         if (std::strcmp(status, Lang::Strings::LISTENING) == 0) {
+            is_active_ = true;
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_LISTEN, NULL);
         } else if (std::strcmp(status, Lang::Strings::STANDBY) == 0) {
+            is_active_ = false;
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_IDLE, NULL);
         } else if (std::strcmp(status, Lang::Strings::SPEAKING) == 0) {
+            is_active_ = true;
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_SPEAK, NULL);
         } else if (std::strcmp(status, Lang::Strings::ERROR) == 0) {
+            is_active_ = false;
             emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_SET, NULL);
         }
     }
@@ -219,7 +223,7 @@ void EmoteDisplay::ShowNotification(const char* notification, int duration_ms)
 
 void EmoteDisplay::UpdateStatusBar(bool update_all)
 {
-    if (!emote_handle_) {
+    if (!emote_handle_ || is_active_) {
         return;
     }
 

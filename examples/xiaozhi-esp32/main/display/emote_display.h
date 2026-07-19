@@ -62,6 +62,7 @@ private:
     virtual void Unlock() override;
 
     emote_handle_t emote_handle_ = nullptr;
+    bool is_active_ = false;
     gfx_obj_t* image_base_obj_ = nullptr;
     gfx_image_dsc_t image_base_dsc_ = {};
 
