@@ -24,14 +24,14 @@
     "name": "status_icon",
     "align": "GFX_ALIGN_TOP_MID",
     "x": 35,
-    "y": -5
+    "y": 5
   },
   {
     "type": "image",
     "name": "charge_icon",
     "align": "GFX_ALIGN_TOP_MID",
     "x": 5,
-    "y": 8
+    "y": -2
   },
   {
     "type": "label",
