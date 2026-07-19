@@ -230,53 +230,9 @@ void EmoteDisplay::UpdateStatusBar(bool update_all)
         return;
     }
 
-    gfx_obj_t *chg_icon = emote_get_obj_by_name(emote_handle_, "charge_icon");
-    gfx_obj_t *status_icon = emote_get_obj_by_name(emote_handle_, "status_icon");
-    gfx_obj_t *label = emote_get_obj_by_name(emote_handle_, "battery_label");
-
-    emote_lock(emote_handle_);
-
-    /* charge_icon: always show battery_bg (battery background) */
-    if (chg_icon) {
-        icon_data_t *icon_data = nullptr;
-        if (emote_get_icon_data_by_name(emote_handle_, "battery_bg", &icon_data) == ESP_OK
-            && icon_data && icon_data->data && icon_data->size > sizeof(gfx_image_header_t)) {
-            static gfx_image_dsc_t bat_dsc;
-            memcpy(&bat_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
-            bat_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
-            bat_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
-            gfx_img_set_src(chg_icon, &bat_dsc);
-        }
-        gfx_obj_set_visible(chg_icon, true);
-    }
-
-    /* status_icon: show battery_charge when charging, hide otherwise */
-    if (status_icon) {
-        if (charging) {
-            icon_data_t *icon_data = nullptr;
-            if (emote_get_icon_data_by_name(emote_handle_, "battery_charge", &icon_data) == ESP_OK
-                && icon_data && icon_data->data && icon_data->size > sizeof(gfx_image_header_t)) {
-                static gfx_image_dsc_t chg_dsc;
-                memcpy(&chg_dsc.header, icon_data->data, sizeof(gfx_image_header_t));
-                chg_dsc.data = (const uint8_t *)icon_data->data + sizeof(gfx_image_header_t);
-                chg_dsc.data_size = icon_data->size - sizeof(gfx_image_header_t);
-                gfx_img_set_src(status_icon, &chg_dsc);
-            }
-            gfx_obj_set_visible(status_icon, true);
-        } else {
-            gfx_obj_set_visible(status_icon, false);
-        }
-    }
-
-    /* battery_label: always show percentage */
-    if (label) {
-        char text[16];
-        snprintf(text, sizeof(text), "%d", battery_level);
-        gfx_label_set_text(label, text);
-        gfx_obj_set_visible(label, true);
-    }
-
-    emote_unlock(emote_handle_);
+    char msg[16];
+    snprintf(msg, sizeof(msg), "%d,%d", charging ? 1 : 0, battery_level);
+    emote_set_event_msg(emote_handle_, EMOTE_MGR_EVT_BAT, msg);
 }
 
 void EmoteDisplay::SetPowerSaveMode(bool on)
