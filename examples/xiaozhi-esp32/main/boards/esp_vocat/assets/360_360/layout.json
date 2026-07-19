@@ -30,8 +30,8 @@
     "type": "image",
     "name": "charge_icon",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": 5,
-    "y": -2
+    "x": 4,
+    "y": -3
   },
   {
     "type": "label",
