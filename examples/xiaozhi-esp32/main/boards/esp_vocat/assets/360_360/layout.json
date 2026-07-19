@@ -23,15 +23,15 @@
     "type": "image",
     "name": "status_icon",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": 15,
+    "x": 35,
     "y": -5
   },
   {
     "type": "image",
     "name": "charge_icon",
     "align": "GFX_ALIGN_TOP_MID",
-    "x": -15,
-    "y": -5
+    "x": 5,
+    "y": 0
   },
   {
     "type": "label",
